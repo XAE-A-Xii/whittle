@@ -68,3 +68,21 @@ Metric fields may be null for `finetune`/`stop` records.
  "bytes": 1834, "fields": ["experiments_summary"], "contains_client_text": false}
 ```
 Rule: planner payload contains only metrics/configs, never premise/hypothesis text. `modal_eval` goes to our own deployment (dest = the modal.run host) and is logged with `contains_client_text: true` and purpose "self-served".
+
+## Multi-workflow results (`runs/tasks/<task_id>.json`), added 10:38
+One JSON file per workflow, written by that workflow's script; the dashboard renders a "4 workflows" section from these.
+```json
+{"task_id": "intake" | "redaction" | "contract_triage" | "two_ways",
+ "title": "Intake to record", "user": "claims ops lead", "pdf_brief": "Claims or invoices in as PDFs, validated JSON out, human approval before write",
+ "dataset": "CORD v2 receipts (public)", "n": 50, "metric_name": "field-level exact match",
+ "quality_bar": 0.80,
+ "rows": [{"config": "qwen2.5-7b 0-shot", "ran_on": "Modal A10G · vLLM · self-served", "metric": 0.86,
+           "s_per_task": 0.31, "usd_per_task": 0.000085, "usd_per_passed": 0.000099, "note": "..."}],
+ "hosted_baseline": {"config": "claude-haiku-5-5", "metric": 0.9, "usd_per_task": ..., "usd_per_passed": ..., "s_per_task": ...},
+ "chosen": "qwen2.5-7b 0-shot", "chosen_reason": "cheapest config clearing the bar",
+ "client_text_to_third_parties_bytes": 0,
+ "egress": [{"dest": "...", "purpose": "...", "bytes": 0, "contains_client_text": false, "note": "..."}],
+ "examples": [{"input_preview": "...≤300 chars", "output": {...}, "gold": {...}, "approved": true}],
+ "notes": ["honest limitations"]}
+```
+Endpoints: read `runs/endpoints.json` (qwen2.5-1.5b / 3b / 7b, OpenAI-compatible, use `extra_body={"guided_json": <json schema>}` for structured output or `guided_choice`). Cost: `ledger.usd_per_task_selfserved("A10G", s)`, `ledger.usd_per_task_hosted(model, in_tok, out_tok)`, `ledger.usd_per_passed`. Hosted baseline only on public or synthetic data. ANTHROPIC_API_KEY is in `.env` (parse with stdlib like autotune.py `_env()`).

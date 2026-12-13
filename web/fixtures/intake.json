@@ -1,0 +1,55 @@
+{
+ "title": "Intake to record",
+ "user": "claims ops lead",
+ "pdf_brief": "Claims or invoices in as PDFs, validated JSON out, human approval before write",
+ "dataset": "CORD v2 receipts (public)",
+ "n": 50,
+ "metric_name": "field-level exact match",
+ "quality_bar": 0.8,
+ "rows": [
+  {
+   "config": "qwen2.5-7b 0-shot",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.86,
+   "s_per_task": 0.31,
+   "usd_per_task": 8.5e-05,
+   "usd_per_passed": 9.88372093023256e-05,
+   "note": "schema-constrained JSON"
+  },
+  {
+   "config": "qwen2.5-3b 0-shot",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.71,
+   "s_per_task": 0.2,
+   "usd_per_task": 5e-05,
+   "usd_per_passed": 7.042253521126761e-05,
+   "note": ""
+  }
+ ],
+ "hosted_baseline": {
+  "config": "claude-haiku-5-5",
+  "metric": 0.9,
+  "usd_per_task": 0.0003,
+  "usd_per_passed": 0.0003333333333333333,
+  "s_per_task": 0.09
+ },
+ "chosen": "qwen2.5-7b 0-shot",
+ "chosen_reason": "cheapest config clearing the bar",
+ "client_text_to_third_parties_bytes": 0,
+ "examples": [
+  {
+   "input_preview": "TOTAL 14.50  CASH 20.00  CHANGE 5.50 ...",
+   "output": {
+    "total": "14.50"
+   },
+   "gold": {
+    "total": "14.50"
+   },
+   "approved": true
+  }
+ ],
+ "notes": [
+  "FIXTURE data for layout only."
+ ],
+ "task_id": "intake"
+}

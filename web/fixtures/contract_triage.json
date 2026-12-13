@@ -1,0 +1,59 @@
+{
+ "title": "Contract triage",
+ "user": "in-house legal ops lead",
+ "pdf_brief": "NDA clauses classified for risk on infrastructure the client controls",
+ "dataset": "ContractNLI (public)",
+ "n": 100,
+ "metric_name": "accuracy",
+ "quality_bar": 0.81,
+ "rows": [
+  {
+   "config": "qwen2.5-1.5b 0-shot",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.48,
+   "s_per_task": 0.06,
+   "usd_per_task": 1.66e-05,
+   "usd_per_passed": 3.458333333333334e-05,
+   "note": ""
+  },
+  {
+   "config": "qwen2.5-7b 0-shot",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.57,
+   "s_per_task": 0.37,
+   "usd_per_task": 0.000101,
+   "usd_per_passed": 0.00017719298245614037,
+   "note": ""
+  },
+  {
+   "config": "qwen2.5-1.5b + LoRA",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.93,
+   "s_per_task": 0.063,
+   "usd_per_task": 1.73e-05,
+   "usd_per_passed": 1.8602150537634406e-05,
+   "note": "LoRA pre-trained earlier, reused"
+  }
+ ],
+ "hosted_baseline": {
+  "config": "claude-haiku-5-5",
+  "metric": 0.84,
+  "usd_per_task": 5.6e-05,
+  "usd_per_passed": 6.666666666666667e-05,
+  "s_per_task": 0.09
+ },
+ "chosen": "qwen2.5-1.5b + LoRA",
+ "chosen_reason": "cheapest config clearing the bar",
+ "client_text_to_third_parties_bytes": 0,
+ "examples": [
+  {
+   "input_preview": "Receiving Party shall not disclose Confidential Information to any third party except employees with a need to know...",
+   "output": "entailment",
+   "gold": "entailment"
+  }
+ ],
+ "notes": [
+  "FIXTURE data for layout only."
+ ],
+ "task_id": "contract_triage"
+}

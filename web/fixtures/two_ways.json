@@ -1,0 +1,44 @@
+{
+ "title": "Two ways to run it",
+ "user": "platform lead",
+ "pdf_brief": "Same task, hosted API vs your own deployment, side by side",
+ "dataset": "ContractNLI (public)",
+ "n": 100,
+ "metric_name": "accuracy",
+ "quality_bar": 0.81,
+ "rows": [
+  {
+   "config": "qwen2.5-1.5b + LoRA (self-served)",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.93,
+   "s_per_task": 0.063,
+   "usd_per_task": 1.73e-05,
+   "usd_per_passed": 1.8602150537634406e-05,
+   "note": ""
+  },
+  {
+   "config": "claude-haiku-5-5 (hosted)",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.84,
+   "s_per_task": 0.09,
+   "usd_per_task": 5.6e-05,
+   "usd_per_passed": 6.666666666666667e-05,
+   "note": ""
+  }
+ ],
+ "hosted_baseline": {
+  "config": "claude-haiku-5-5",
+  "metric": 0.84,
+  "usd_per_task": 5.6e-05,
+  "usd_per_passed": 6.666666666666667e-05,
+  "s_per_task": 0.09
+ },
+ "chosen": "qwen2.5-1.5b + LoRA (self-served)",
+ "chosen_reason": "same bar, 3.6x cheaper, data stays home",
+ "client_text_to_third_parties_bytes": 0,
+ "examples": [],
+ "notes": [
+  "FIXTURE data for layout only."
+ ],
+ "task_id": "two_ways"
+}
