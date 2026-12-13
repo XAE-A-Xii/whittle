@@ -7,7 +7,7 @@ Quality bar: acc >= 0.82
    -> acc=0.66 s/task=0.207 $/passed=0.000086 below bar
 #5 FINETUNE qwen2.5-1.5b 0-shot - Base models miss the 0.82 bar (1.5b 0.61, 7b 0.66), and the 7b errors are systematic: 21 of 34 contradiction examples are labelled not_mentioned. A fine-tune of the cheap 1.5b should fix this class confusion at lower cost than a bigger model, and the fine-tune can only run once.
    | ✓ Initialized. View run at
-   | https://modal.com/apps/teslapr7/main/ap-EkiH0r9TyEadZmD8VG9C7F
+   | https://modal.com/apps/<workspace>/main/ap-EkiH0r9TyEadZmD8VG9C7F
    | ✓ Created objects.
    | ├── ✓ Uploaded /Users/prathamarora/projects/fde_hackathon/train.py
    | └── ✓ Created Function train.

@@ -165,7 +165,7 @@ def main():
            "quality_bar": bar, "rows": rows,
            "hosted_baseline": {**strip(base), "ran_on": "Anthropic API (hosted baseline)"} if base else None,
            "chosen": chosen["config"], "chosen_reason": reason, "client_text_to_third_parties_bytes": 0,
-           "egress": [{"dest": "teslapr7--autotune-serve-*.modal.run", "purpose": "self-served", "bytes": None, "contains_client_text": True, "note": "own Modal deployment"},
+           "egress": [{"dest": "<workspace>--autotune-serve-*.modal.run", "purpose": "self-served", "bytes": None, "contains_client_text": True, "note": "own Modal deployment"},
                       {"dest": "api.anthropic.com", "purpose": "hosted_baseline", "bytes": None, "contains_client_text": False, "note": "public CORD benchmark receipts only"}],
            "examples": [{"input_preview": data[r["i"]]["text"][:300], "output": r["output"], "gold": r["gold"], "approved": r["approved"]} for r in recs[:3]],
            "notes": ["OCR skipped: input text is built from CORD ground_truth valid_line words; Docling would replace it.",

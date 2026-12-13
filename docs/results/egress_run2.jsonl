@@ -34,10 +34,10 @@
 {"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 68, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
 {"ts": "2026-12-13T10:30:00Z", "dest": "openrouter.ai", "purpose": "scout", "bytes": 35, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
 {"ts": "2026-12-13T10:30:01Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 1057, "fields": ["experiments_summary"], "contains_client_text": false}
-{"ts": "2026-12-13T10:30:08Z", "dest": "teslapr7--autotune-serve-serve-1-5b.us-east.modal.run", "purpose": "self-served", "bytes": 172898, "fields": ["premise", "hypothesis"], "contains_client_text": true, "note": "own Modal deployment"}
+{"ts": "2026-12-13T10:30:08Z", "dest": "<workspace>--autotune-serve-serve-1-5b.us-east.modal.run", "purpose": "self-served", "bytes": 172898, "fields": ["premise", "hypothesis"], "contains_client_text": true, "note": "own Modal deployment"}
 {"ts": "2026-12-13T10:30:09Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 1583, "fields": ["experiments_summary"], "contains_client_text": false}
-{"ts": "2026-12-13T10:30:46Z", "dest": "teslapr7--autotune-serve-serve-7b.us-east.modal.run", "purpose": "self-served", "bytes": 172898, "fields": ["premise", "hypothesis"], "contains_client_text": true, "note": "own Modal deployment"}
+{"ts": "2026-12-13T10:30:46Z", "dest": "<workspace>--autotune-serve-serve-7b.us-east.modal.run", "purpose": "self-served", "bytes": 172898, "fields": ["premise", "hypothesis"], "contains_client_text": true, "note": "own Modal deployment"}
 {"ts": "2026-12-13T10:30:48Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 2123, "fields": ["experiments_summary"], "contains_client_text": false}
 {"ts": "2026-12-13T10:30:52Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 2369, "fields": ["experiments_summary"], "contains_client_text": false}
-{"ts": "2026-12-13T10:30:59Z", "dest": "teslapr7--autotune-serve-serve-1-5b.us-east.modal.run", "purpose": "self-served", "bytes": 172898, "fields": ["premise", "hypothesis"], "contains_client_text": true, "note": "own Modal deployment"}
+{"ts": "2026-12-13T10:30:59Z", "dest": "<workspace>--autotune-serve-serve-1-5b.us-east.modal.run", "purpose": "self-served", "bytes": 172898, "fields": ["premise", "hypothesis"], "contains_client_text": true, "note": "own Modal deployment"}
 {"ts": "2026-12-13T10:31:01Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 2930, "fields": ["experiments_summary"], "contains_client_text": false}

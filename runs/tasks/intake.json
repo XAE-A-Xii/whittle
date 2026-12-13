@@ -57,7 +57,7 @@
   "client_text_to_third_parties_bytes": 0,
   "egress": [
     {
-      "dest": "teslapr7--autotune-serve-*.modal.run",
+      "dest": "<workspace>--autotune-serve-*.modal.run",
       "purpose": "self-served",
       "bytes": null,
       "contains_client_text": true,

@@ -8,7 +8,7 @@ Quality bar: acc >= 0.82
 #5 FINETUNE qwen2.5-1.5b 0-shot - Base models miss the 0.82 bar (1.5b 0.61, 7b 0.66), and errors are systematic: 7b sends 21/34 contradiction cases to not_mentioned, and 1.5b also confuses entailment and contradiction with not_mentioned. A one-time fine-tune of the cheapest model (1.5b, usd_per_passed 2.9e-5) should fix this class confusion more cheaply than moving to a larger model.
    | Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
    | ✓ Initialized. View run at
-   | https://modal.com/apps/teslapr7/main/ap-7b6eF4juUJw82jP928QNIu
+   | https://modal.com/apps/<workspace>/main/ap-7b6eF4juUJw82jP928QNIu
    | ✓ Created objects.
    | ├── ✓ Uploaded /Users/prathamarora/projects/fde_hackathon/train.py
    | └── ✓ Created Function train.
@@ -82,3 +82,9 @@ Quality bar: acc >= 0.82
    | step 211/250 loss 0.0131 elapsed 231s
    | step 216/250 loss 0.0469 elapsed 236s
    | step 221/250 loss 0.1694 elapsed 242s
+   | step 226/250 loss 0.0756 elapsed 247s
+   | step 231/250 loss 0.0072 elapsed 253s
+   | step 236/250 loss 0.0158 elapsed 258s
+   | step 241/250 loss 0.0277 elapsed 263s
+   | step 246/250 loss 0.0131 elapsed 268s
+   | step 250/250 loss 0.0375 elapsed 272s

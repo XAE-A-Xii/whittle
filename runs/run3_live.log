@@ -7,7 +7,7 @@ Quality bar: acc >= 0.83
    -> acc=0.66 s/task=0.116 $/passed=0.000048 below bar
 #5 FINETUNE qwen2.5-1.5b 0-shot - Base models fall well short of the 0.83 bar (1.5b at 0.63, 7b at 0.66). The 7b errors are systematic: 21 of 34 contradiction cases are predicted not_mentioned, and the 1.5b shows a similar contradiction/entailment to not_mentioned confusion. A fine-tune of the cheapest model should fix this at lower cost per passed task than a larger model.
    | ✓ Initialized. View run at
-   | https://modal.com/apps/teslapr7/main/ap-S1Ym6SHSKvJ99YWIHAe8MV
+   | https://modal.com/apps/<workspace>/main/ap-S1Ym6SHSKvJ99YWIHAe8MV
    | ✓ Created objects.
    | ├── ✓ Uploaded /Users/prathamarora/projects/fde_hackathon/train.py
    | └── ✓ Created Function train.
@@ -93,7 +93,7 @@ Quality bar: acc >= 0.83
    | Stopping app - local entrypoint completed.
    | [modal-client] 2026-12-13T10:44:22+0000 Timed out waiting for final app logs.
    | ✓ App completed. View run at
-   | https://modal.com/apps/teslapr7/main/ap-S1Ym6SHSKvJ99YWIHAe8MV
+   | https://modal.com/apps/<workspace>/main/ap-S1Ym6SHSKvJ99YWIHAe8MV
    -> adapter qwen2.5-1.5b-lora-2000-live ready (trained LIVE by the agent during this run on Modal A10G: 2000 rows, 5.1 min wall clock (incl. container start))
 #6 EVAL qwen2.5-1.5b-lora-2000-live - Record 5 (finetune) has no metrics, so the adapter 'qwen2.5-1.5b-lora-2000-live' exists but was never evaluated; fine-tune runs once and cannot be retried. Base models fall well below the 0.83 bar (1.5b 0.63, 7b 0.66 with contradiction mostly mislabelled as not_mentioned), a systematic gap that a fine-tune should address more cheaply than a bigger model. Evaluating the adapter is the cheapest next step.
    !! step failed: load_lora_adapter failed: {"detail":"Not Found"}
