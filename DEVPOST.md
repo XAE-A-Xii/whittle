@@ -29,6 +29,7 @@ The experiment log is the centrepiece: each row shows decision, reason, result. 
 | **Intake to record** | CORD receipt → validated JSON (total, subtotal, tax, items), approval step before writing | Cheapest-first order: few-shot 0.89 (below the 0.91 bar) → **better prompt 0.915 ships, no fine-tune needed** → fine-tuned Qwen 3B 0.955 (2.5 min, ≈$0.05) reported as the stronger, cheaper-per-pass option |
 | **Redaction gateway** | Self-served model strips identifiers before text reaches a hosted model; every call logged with a sha256; leaks block the call | Qwen2.5-7B + regex: **100% of PII removed** on 40 synthetic notes, 10/10 hosted calls clean, 0 bytes leaked |
 | **Same task, two ways** | Contract triage self-served vs hosted | +0.05 accuracy, same speed (0.067 s per task), **$0.018 vs $0.056 per 1,000 tasks** |
+| **Data + recipe sweep** (inspired by Adaption Labs' idea of tuning data and recipe together) | 4 LoRA fine-tunes launched in parallel on 4 Modal A10Gs: baseline data, +hard look-alike negatives, higher rank, lower lr × 2 epochs | **12.3 min wall clock, $0.42 total.** Winner (hard negatives, lr 1e-4, 2 epochs): **0.912 held-out, look-alike clauses 0.79 → 0.88** (Haiku 0.90). The shortcut our evals found is fixed. |
 
 Rule the agent follows everywhere: never ship below the quality bar. Try the cheapest fix first (examples in the prompt, then a better prompt), and fine-tune only when that still misses.
 
@@ -75,7 +76,7 @@ Built at the event: scout, planner and runner loop, ledger, Modal serving and tr
 Paired exact McNemar test on the same items: LoRA vs Haiku, 46 items only LoRA got right vs 16 only Haiku, p = 1.8e-4.
 
 **Where it is weaker (we tested for it):**
-- **Shortcut control.** On "hard not_mentioned" items, where the excerpt is centred on evidence for a *different* clause so it looks relevant, LoRA scores 0.79 vs Haiku 0.90. Part of the gain comes from learning that irrelevant-looking text means not_mentioned. The fix is retraining with hard negatives.
+- **Shortcut control (now addressed by the sweep: 0.79 → 0.88).** On "hard not_mentioned" items, where the excerpt is centred on evidence for a *different* clause so it looks relevant, LoRA scores 0.79 vs Haiku 0.90. Part of the gain comes from learning that irrelevant-looking text means not_mentioned. The fix is retraining with hard negatives.
 - **Longer context.** With 3,500-character excerpts, LoRA drops to 0.852 and Haiku to 0.844, so they are level.
 
 ## Honest limitations
