@@ -584,7 +584,7 @@ async function initHero(){
   if(tw&&tw.d.rows[0]&&tw.d.hosted_baseline){const a=tw.d.rows[0].usd_per_task*1e6,h=tw.d.hosted_baseline.usd_per_task*1e6;
     sc=`<h3>At scale: 1 million NDA checks</h3><div style="display:grid;grid-template-columns:auto 1fr;gap:12px 20px;align-items:center;margin-top:14px"><b style="font-size:20px">Whittle, self-served</b><div style="display:flex;align-items:center;gap:14px"><div style="height:34px;border-radius:6px;background:var(--acc);width:${a/h*60}%"></div><span class="big0" style="font-size:44px">$${Math.round(a)}</span></div><b style="font-size:20px">Claude Haiku</b><div style="display:flex;align-items:center;gap:14px"><div style="height:34px;border-radius:6px;background:var(--grey2);border:2px solid var(--grey);width:60%"></div><span class="big0" style="font-size:44px;color:var(--ink2)">$${Math.round(h)}</span></div></div>`}
   $('#heroScale').innerHTML=sc;$('#heroScale').style.display=sc?'':'none';
-  $('#heroCap').innerHTML=`<span class="brand">An AI model is electricity and weights. Own both.</span><details class="howcalc"><summary>How we count</summary>GPU $0.99/hr &times; seconds per answer &divide; accuracy. Training: one-off $${train.toFixed(2)}, paid back after ${Math.round(be).toLocaleString()} answers.</details>`;
+  $('#heroCap').innerHTML=`<span class="brand">An AI model is electricity and weights. Both are abundant. The scientist isn’t.</span><details class="howcalc"><summary>How we count</summary>GPU $0.99/hr &times; seconds per answer &divide; accuracy. Training: one-off $${train.toFixed(2)}, paid back after ${Math.round(be).toLocaleString()} answers.</details>`;
 }
 buildFlow();initHero();initDemo();initFigs();initWF();initData();
 /* ---------- Try it live ---------- */
