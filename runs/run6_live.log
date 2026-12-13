@@ -1,0 +1,104 @@
+#1 BASELINE claude-haiku-5-5 acc=0.86 $/passed=0.000065
+#2 SCOUT - Budget A10G / 24 GB VRAM. Shortlist from Hugging Face + OpenRouter: Qwen/Qwen3-4B-Instruct-2507, Qwen/Qwen2.5-7B-Instruct, Qwen/Qwen2.5-1.5B-Instruct, meta-llama/Llama-3.1-8B-Instruct. Deployed and on the shortlist: qwen2.5-1.5b, qwen2.5-7b; experiments start there.
+Quality bar: acc >= 0.83
+#3 EVAL qwen2.5-1.5b 3-shot - Only the Haiku baseline (acc 0.86) exists; I need cheap self-served base-model measurements and per-class errors before deciding on a fine-tune. Starting with the smallest deployed model (qwen2.5-1.5b, 3-shot) to see if it nears the 0.83 bar.
+   -> acc=0.60 s/task=1.015 $/passed=0.000465 below bar
+#4 EVAL qwen2.5-7b 3-shot - Qwen2.5-1.5b 3-shot reached only 0.60 accuracy, below the 0.83 bar, with entailment often predicted as not_mentioned (14 of 33). I want a 7b base measurement before deciding on a fine-tune, so the decision is grounded in its per-class errors.
+   -> acc=0.67 s/task=1.096 $/passed=0.000450 below bar
+#5 FINETUNE qwen2.5-1.5b 0-shot - Base models miss the 0.83 bar (1.5b 3-shot acc 0.60, 7b 3-shot acc 0.67), and errors are systematic: 7b labels 20/34 contradictions as not_mentioned, and 1.5b confuses entailment with not_mentioned (14/33). Fine-tuning the cheap 1.5b model (deployed on the shortlist) targets those class confusions at lower cost than moving to a bigger model; fine-tune runs once, so I use it now.
+   | Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+   | ✓ Initialized. View run at
+   | https://modal.com/apps/teslapr7/main/ap-QC4McVHzlG2nHEyoqKO5v2
+   | ✓ Created objects.
+   | ├── ✓ Uploaded /Users/prathamarora/projects/fde_hackathon/train.py
+   | └── ✓ Created Function train.
+   | training qwen2.5-1.5b on 2000 rows
+   | /usr/local/lib/python3.11/site-packages/huggingface_hub/constants.py:303: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+   |   warnings.warn(
+   | [transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+   | 
+   | [1ALoading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+   | [1ALoading weights:  14%|█▍        | 49/338 [00:00<00:00, 465.89it/s]
+   | [1ALoading weights:  32%|███▏      | 109/338 [00:00<00:00, 524.05it/s]
+   | [1ALoading weights:  56%|█████▌    | 189/338 [00:00<00:00, 623.17it/s]
+   | [1ALoading weights:  75%|███████▍  | 252/338 [00:00<00:00, 566.63it/s]
+   | [1ALoading weights:  92%|█████████▏| 310/338 [00:00<00:00, 516.84it/s]
+   | [1ALoading weights: 100%|██████████| 338/338 [00:00<00:00, 555.58it/s]
+   | /usr/local/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+   |   warnings.warn(
+   | 
+   | [1AFetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]
+   | [1AFetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 842.13it/s]
+   | 
+   | [1AFetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+   | [1AFetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1400.32it/s]
+   | 
+   | [1AFetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]
+   | [1AFetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1518.71it/s]
+   | [transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+   | /usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+   |   warn_once(FP_FUSION_DEFAULT_WARNING)
+   | step 1/250 loss 0.6244 elapsed 9s
+   | step 6/250 loss 0.2693 elapsed 15s
+   | step 11/250 loss 0.1380 elapsed 20s
+   | step 16/250 loss 0.2131 elapsed 26s
+   | step 21/250 loss 0.3103 elapsed 32s
+   | step 26/250 loss 0.1140 elapsed 37s
+   | step 31/250 loss 0.1704 elapsed 43s
+   | step 36/250 loss 0.1665 elapsed 48s
+   | step 41/250 loss 0.2827 elapsed 54s
+   | step 46/250 loss 0.1758 elapsed 59s
+   | step 51/250 loss 0.1341 elapsed 65s
+   | step 56/250 loss 0.1485 elapsed 70s
+   | step 61/250 loss 0.0771 elapsed 76s
+   | step 66/250 loss 0.0039 elapsed 81s
+   | step 71/250 loss 0.2319 elapsed 87s
+   | step 76/250 loss 0.0553 elapsed 92s
+   | step 81/250 loss 0.1943 elapsed 97s
+   | step 86/250 loss 0.0619 elapsed 103s
+   | step 91/250 loss 0.2056 elapsed 108s
+   | step 96/250 loss 0.1463 elapsed 113s
+   | step 101/250 loss 0.0592 elapsed 119s
+   | step 106/250 loss 0.1011 elapsed 124s
+   | step 111/250 loss 0.1195 elapsed 129s
+   | step 116/250 loss 0.0289 elapsed 135s
+   | step 121/250 loss 0.0584 elapsed 140s
+   | step 126/250 loss 0.0573 elapsed 145s
+   | step 131/250 loss 0.0945 elapsed 151s
+   | step 136/250 loss 0.1389 elapsed 157s
+   | step 141/250 loss 0.0318 elapsed 162s
+   | step 146/250 loss 0.1907 elapsed 167s
+   | step 151/250 loss 0.1700 elapsed 172s
+   | step 156/250 loss 0.0267 elapsed 178s
+   | step 161/250 loss 0.1656 elapsed 183s
+   | step 166/250 loss 0.0044 elapsed 188s
+   | step 171/250 loss 0.2256 elapsed 194s
+   | step 176/250 loss 0.0110 elapsed 199s
+   | step 181/250 loss 0.2477 elapsed 205s
+   | step 186/250 loss 0.0285 elapsed 210s
+   | step 191/250 loss 0.1278 elapsed 216s
+   | step 196/250 loss 0.0328 elapsed 221s
+   | step 201/250 loss 0.1379 elapsed 227s
+   | step 206/250 loss 0.0773 elapsed 232s
+   | step 211/250 loss 0.0194 elapsed 238s
+   | step 216/250 loss 0.0392 elapsed 243s
+   | step 221/250 loss 0.1707 elapsed 249s
+   | step 226/250 loss 0.0499 elapsed 254s
+   | step 231/250 loss 0.0081 elapsed 260s
+   | step 236/250 loss 0.0144 elapsed 265s
+   | step 241/250 loss 0.0274 elapsed 270s
+   | step 246/250 loss 0.0116 elapsed 275s
+   | step 250/250 loss 0.0345 elapsed 280s
+   | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+   | WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+   | {'name': 'qwen2.5-1.5b-lora-2000-live', 'base': 'qwen2.5-1.5b', 'n': 2000, 'steps': 250, 'minutes': 4.68, 'final_loss': 0.0324, 'r': 16, 'alpha': 32, 'lr': 0.0002, 'epochs': 1}
+   | ✓ App completed. View run at
+   | https://modal.com/apps/teslapr7/main/ap-QC4McVHzlG2nHEyoqKO5v2
+   | waiting 30s for vLLM containers to see the new adapter
+   -> adapter qwen2.5-1.5b-lora-2000-live ready (trained LIVE by the agent during this run on Modal A10G: 2000 rows, 5.7 min wall clock (incl. container start))
+#6 EVAL qwen2.5-1.5b-lora-2000-live - Record 5 is a finetune with null metrics, but the adapter 'qwen2.5-1.5b-lora-2000-live' is available, so the fine-tune has already been run and cannot be repeated. Base models are far below the 0.83 bar (1.5b 0.60, 7b 0.67), and the 7b's errors are systematic (contradiction mostly predicted as not_mentioned: 20 of 34), which suggests fine-tuning should help. Evaluating the existing adapter is the cheapest next step.
+   -> acc=0.91 s/task=0.067 $/passed=0.000020 PASS
+#7 STOP qwen2.5-1.5b-lora-2000-live - The fine-tuned qwen2.5-1.5b LoRA adapter reaches 0.91 accuracy, above the 0.83 bar, at about $2.0e-5 per passed task. That is roughly 3x cheaper than the Haiku baseline ($6.5e-5, 0.86 acc) and far cheaper than the 3-shot base models, which score only 0.60-0.67. The fine-tune is already used and a smaller model is unlikely to be cheaper while clearing the bar, so I'm stopping.
+
+#7 STOP - Cheapest config clearing the bar (0.83): acc 0.91, $0.000020/passed.
+Summary: chosen qwen2.5-1.5b-lora-2000-live acc=0.91 $/passed=0.000020 vs claude-haiku-5-5 acc=0.86 $/passed=0.000065

@@ -30,9 +30,9 @@ h2{font-size:clamp(32px,4.2vw,54px);max-width:22ch;margin:10px 0 14px}
 h3{font-size:24px;line-height:1.2}
 .lede{font-size:21px;color:var(--ink2);max-width:62ch;margin:0 0 34px}
 .hero{padding:96px 28px 80px}
-.hero h1{font-size:clamp(64px,10vw,132px);letter-spacing:-.02em}
+.hero h1{font-size:clamp(40px,6vw,80px);letter-spacing:-.02em;max-width:18ch}
 .hero h1 span{color:var(--acc)}
-.promise{font-size:clamp(22px,2.4vw,30px);max-width:34ch;margin:18px 0 52px;color:var(--ink2)}
+.promise{font-size:clamp(22px,2.4vw,30px);max-width:34ch;margin:18px 0 36px;color:var(--ink2)}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .num{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px 26px 24px}
 .num .big{font:700 clamp(46px,6vw,84px)/1 var(--serif);color:var(--acc-ink);white-space:nowrap}
@@ -96,6 +96,8 @@ button.primary{background:var(--acc);border-color:var(--acc);color:#fff}button.p
 footer{padding:40px 28px;color:var(--mute);font-size:15px}
 @media(max-width:900px){.nums,.grid2,.wf{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.brand{display:block;font-weight:600;font-size:24px;line-height:1.3;margin:18px 0 8px}.howcalc{font-size:15px;opacity:.75}.howcalc summary{cursor:pointer}
+footer .vision{display:block;font-weight:600;font-size:22px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -103,15 +105,16 @@ footer{padding:40px 28px;color:var(--mute);font-size:15px}
 <nav aria-label="Sections"><b>Whittle</b><a href="#demo">Watch it work</a><a href="#system">System</a><a href="#figures">Results</a><a href="#workflows">Workflows</a><a href="#data">Where data goes</a></nav>
 
 <header class="hero" id="top"><div class="wrap">
-  <div class="eyebrow">An AI scientist for model selection</div>
-  <h1>Whit<span>tle</span></h1>
-  <p class="promise">Give it a task, labelled examples and a GPU budget. It carves out the cheapest model that clears your quality bar.</p>
-  <div class="nums" role="list">
-    <div class="num" role="listitem"><div class="big">0.916 <small>vs 0.856</small></div><p>Accuracy of our fine-tuned 1.5B model vs Claude Haiku, on 500 held-out questions.</p></div>
-    <div class="num" role="listitem"><div class="big" id="heroX">3.6&times;</div><p>cheaper per correct answer. About 4.5 minutes of LoRA training on a rented A10G, around $0.08.</p></div>
-    <div class="num" role="listitem"><div class="big" id="heroBytes">0 <small>bytes</small></div><p>of client text sent to any third party. The planner only ever sees scores.</p></div>
+  <div class="eyebrow">Whittle &middot; compute ledger</div>
+  <h1 id="heroH">Cheaper per correct answer, on a GPU you control</h1>
+  <p class="promise">Whittle is an AI scientist: give it a task, labelled examples and a GPU budget, and it carves the cheapest model that clears your quality bar.</p>
+  <div class="grid2" style="grid-template-columns:1.25fr 1fr">
+    <div class="card"><h3>Cost per 1,000 correct answers</h3><div id="heroCost"></div></div>
+    <div class="card"><h3>The fine-tune pays for itself</h3><div id="heroBE"></div></div>
   </div>
-  <div class="chips"><span class="pill">Open-weight models</span><span class="pill">LoRA fine-tune</span><span class="pill">Runs on Modal</span><span class="pill">Planner: Claude Sonnet, scores only</span></div>
+  <div class="card" style="margin-top:22px" id="heroScale"></div>
+  <p class="cap" id="heroCap"></p>
+  <div class="chips" id="heroChips"><span class="pill" id="chipAcc">Accuracy 0.916 vs 0.856 on 500 held-out</span><span class="pill"><b id="heroBytes">0 bytes</b> of client text to third parties</span><span class="pill">GPU: Modal A10G, $0.99/hr</span></div>
 </div></header>
 
 <section id="demo"><div class="wrap">
@@ -170,7 +173,7 @@ footer{padding:40px 28px;color:var(--mute);font-size:15px}
     <div class="card"><svg class="fig" id="dflow" viewBox="0 0 560 330" role="img" aria-label="Client text goes only to our own Modal GPU. The planner receives scores only. Public model metadata comes from Hugging Face."></svg></div>
   </div>
 </div></section>
-<footer>Whittle. Built for the FDE hackathon. Numbers are read live from runs/ and docs/results/ in this repository. <a href="v1.html">Previous version</a></footer>
+<footer><span class="vision">Every GPU becomes a model factory.</span>Whittle. Built for the FDE hackathon. Numbers are read live from runs/ and docs/results/ in this repository. <a href="v1.html">Previous version</a></footer>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -278,6 +281,7 @@ function renderStep(i){
     if(r.kind!=='baseline')chip(ok?'PASS &#10003;':'BELOW BAR &#10005;',ok?'ok':'no');
     if(r.usd_per_passed)chip(`$${(r.usd_per_passed*1000).toFixed(3)} per 1,000 correct`);
   }
+  if(r.compare)chip(`Comparison: fine-tune ${f2(mval(r.compare))}, $${(r.compare.usd_per_passed*1000).toFixed(3)} per 1,000 correct`);
   if(r.kind==='scout')chip('4 candidates · A10G 24 GB');
   if(r.kind==='finetune')chip(r.queued?'fine-tune queued':r.parallel?'4 recipes in parallel':'LoRA · 250 steps · ~4.5 min · ~$0.08',r.queued?'no':'');
   /* station visuals */
@@ -319,7 +323,7 @@ const TASKS=[['contract_triage','Contract triage'],['intake','Intake'],['redacti
 let TASK='contract_triage',LOGSTEPS=[],LOGBAR=.81,CONTRACT_HTML='',LASTJ='';
 const mval=r=>r.metric!==undefined?r.metric:r.acc;
 function taskSteps(d){
-  const bar=d.quality_bar,rows=d.rows||[],st=[],isL=r=>/lora/i.test(r.config);
+  const bar=d.quality_bar,rows=d.rows||[],st=[],isL=r=>/lora|fine-tun/i.test(r.config);
   const ev=(row,why)=>({at:'bench',who:'Measure: '+row.config,tag:row.config,r:{kind:'eval',acc:mval(row),usd_per_passed:row.usd_per_passed,config:{model:row.config},reason:why||row.note||`Measuring ${row.config} on ${d.n} test items.`}});
   const gate=(row,why)=>({at:'gate',who:'Gate: quality bar',tag:'gate',r:{kind:'stop',acc:mval(row),usd_per_passed:row.usd_per_passed,config:{model:row.config},reason:why}});
   const ship=(row,why)=>({at:'ship',who:'Ship',tag:'ship',r:{kind:'stop',acc:mval(row),usd_per_passed:row.usd_per_passed,config:{model:row.config},reason:why}});
@@ -332,6 +336,12 @@ function taskSteps(d){
     if(ok)st.push(ship(w,d.chosen_reason||'Winner of the sweep.'));return st;}
   if(d.hosted_baseline)st.push(ev(d.hosted_baseline,`Hosted reference ${d.hosted_baseline.config}: ${f2(mval(d.hosted_baseline))}. The bar is ${f2(bar)}.`));
   const pre=rows.filter(r=>!isL(r)),lo=rows.filter(isL);
+  const pr=pre.find(r=>r.rung==='prompted');
+  if(pr){const fs=pre.filter(r=>r!==pr);fs.forEach(r=>st.push(ev(r)));const bf=fs.slice().sort((a,b)=>mval(b)-mval(a))[0];
+    st.push(gate(bf,`Best plain config ${bf.config} scores ${f2(mval(bf))}, below the ${f2(bar)} bar. Not shipping.`));
+    st.push({at:'bench',who:'Prompt: a better prompt first',tag:pr.config,r:{kind:'eval',acc:mval(pr),usd_per_passed:pr.usd_per_passed,config:{model:pr.config},reason:'Try a better prompt before fine-tuning: add the extraction rules to the 3-shot prompt. Cheaper than training.'}});
+    st.push(gate(pr,`${pr.config} scores ${f2(mval(pr))}, clearing the ${f2(bar)} bar.`));
+    const sh=ship(pr,d.chosen_reason||'Cheapest config that clears the bar.');if(lo[0])sh.r.compare=lo[0];st.push(sh);return st}
   pre.forEach(r=>st.push(ev(r)));
   const cand=pre.find(r=>r.config===d.chosen)||pre.slice().sort((a,b)=>mval(b)-mval(a))[0]||lo[0];
   if(!pre.length){st.push(ev(lo[0]));}
@@ -486,9 +496,9 @@ function loss(L){
   L.forEach(p=>s+=`<circle cx="${x(p.step)}" cy="${y(p.loss)}" r="9" fill="transparent" data-tip="step ${p.step}: loss ${p.loss} (${p.s}s)"/>`);
   const a=L[0],z=L[L.length-1];s+=`<circle cx="${x(a.step)}" cy="${y(a.loss)}" r="6" fill="var(--acc)"/>`+T(x(a.step)+14,y(a.loss)+6,a.loss+' at step 1',{s:18,w:700})+`<circle cx="${x(z.step)}" cy="${y(z.loss)}" r="6" fill="var(--acc)"/>`+T(x(z.step)-12,y(z.loss)-70,z.loss+' at step 250',{a:'end',s:18,w:700});
   return `<svg class="fig" viewBox="0 0 ${W} ${H+20}" role="img" aria-label="Training loss falls from ${a.loss} to ${z.loss} over 250 steps">${s}</svg>`}
-function cost(items){
-  const W=1100,rowH=86,L=250,mx=Math.max(...items.map(i=>i.v))*1.15;let s='';
-  items.forEach((it,i)=>{const y=20+i*rowH,w=(it.v/mx)*(W-L-380);s+=T(L-16,y+38,it.n,{a:'end',s:20,w:it.h?700:400})+`<rect x="${L}" y="${y}" width="${w}" height="52" rx="6" fill="${it.h?'var(--acc)':'var(--grey2)'}" ${it.h?'':'stroke="var(--grey)" stroke-width="2"'} data-tip="${it.n}: $${it.v.toFixed(4)} per 1,000 correct"/>`+T(L+w+14,y+36,'$'+it.v.toFixed(3),{s:26,w:700})+(it.m?T(L+w+120,y+36,it.m,{s:18,c:'var(--ink2)'}):'')});
+function cost(items,W=1100,L=250,pad=380){
+  const rowH=86,mx=Math.max(...items.map(i=>i.v))*1.15;let s='';
+  items.forEach((it,i)=>{const y=20+i*rowH,w=(it.v/mx)*(W-L-pad);s+=T(L-16,y+38,it.n,{a:'end',s:20,w:it.h?700:400})+`<rect x="${L}" y="${y}" width="${w}" height="52" rx="6" fill="${it.h?'var(--acc)':'var(--grey2)'}" ${it.h?'':'stroke="var(--grey)" stroke-width="2"'} data-tip="${it.n}: $${it.v.toFixed(4)} per 1,000 correct"/>`+T(L+w+14,y+36,'$'+it.v.toFixed(3),{s:26,w:700})+(it.m?T(L+w+(W<800?14:120),y+(W<800?66:36),it.m,{s:18,c:'var(--ink2)'}):'')});
   return `<svg class="fig" viewBox="0 0 ${W} ${items.length*rowH+30}" role="img" aria-label="Cost per 1000 correct answers">${s}</svg>`}
 function weak(sc){
   const rows=[['qwen1.5b-lora','1.5B fine-tuned',1],['haiku','Claude Haiku',0],['qwen1.5b-base','1.5B base',0],['qwen7b-base','7B base',0]];
@@ -532,11 +542,35 @@ async function initWF(){
 async function initData(){
   const e=await jl(['../runs/egress.jsonl','../runs/sample_egress.jsonl']);
   if(e){const own=x=>/modal\.run$/.test(x.dest),third=e.d.filter(x=>x.contains_client_text&&!own(x)),tb=third.reduce((a,x)=>a+x.bytes,0),ownb=e.d.filter(x=>x.contains_client_text&&own(x)).reduce((a,x)=>a+x.bytes,0);
-    $('#egBig').textContent=tb.toLocaleString();$('#heroBytes').innerHTML=`${tb.toLocaleString()} <small>bytes</small>`;
+    $('#egBig').textContent=tb.toLocaleString();$('#heroBytes').textContent=`${tb.toLocaleString()} bytes`;
     $('#egText').innerHTML=`bytes of client text to third parties, across ${e.d.length} logged outbound calls. ${(ownb/1e6).toFixed(1)} MB of text went only to our own Modal deployment. The other calls carried public benchmark rows or model metadata.`}
   buildDflow();
 }
-buildFlow();initDemo();initFigs();initWF();initData();
+
+async function initHero(){
+  const [ex,tw,sm]=await Promise.all([jl(['../docs/results/experiments_run2.jsonl','../runs/experiments.jsonl']),jget(['../runs/tasks/two_ways.json']),jget(['../runs/evals/summary.json'])]);
+  if(sm){const M=sm.d.models;$('#chipAcc').textContent=`Accuracy ${f3(M['qwen1.5b-lora'].acc)} vs ${f3(M.haiku.acc)} on ${M.haiku.n} held-out`}
+  if(!ex)return;
+  const rs=ex.d.filter(r=>r.kind==='eval'&&r.usd_per_passed),ft=rs.find(r=>r.config.adapter),hk=ex.d.find(r=>r.kind==='baseline'),b7=rs.find(r=>r.config.model==='qwen2.5-7b'&&!r.config.adapter);
+  if(!(ft&&hk&&b7))return;
+  const fc=ft.usd_per_passed,hc=hk.usd_per_passed,x=hc/fc;
+  $('#heroH').textContent=`${x.toFixed(1)}× cheaper per correct answer, on a GPU you control`;
+  $('#heroCost').innerHTML=cost([{n:'Whittle 1.5B',v:fc*1000,h:1,m:`${x.toFixed(1)}× cheaper`},{n:'Claude Haiku',v:hc*1000},{n:'Qwen 7B base',v:b7.usd_per_passed*1000}],640,190,190).replace('<svg class="fig"','<svg class="fig" style="margin-top:8px"');
+  const train=4.6/60*0.99,be=train/(hc-fc),X=Math.ceil(be*3/500)*500,W=520,H=330,l=62,r=16,t=20,b=270,xs=v=>l+v/X*(W-l-r),ymax=hc*X*1.05,ys=v=>b-v/ymax*(b-t);
+  let g='';[0,.5,1].forEach(k=>{const v=ymax*k;g+=`<line x1="${l}" x2="${W-r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/>`+T(l-8,ys(v)+5,'$'+v.toFixed(2),{a:'end',s:13,c:'var(--mute)'})});
+  [0,X/2,X].forEach(v=>g+=T(xs(v),b+22,Math.round(v).toLocaleString(),{a:'middle',s:13,c:'var(--mute)'}));
+  g+=T((l+W-r)/2,b+46,'correct answers served',{a:'middle',s:14,c:'var(--ink2)'});
+  g+=`<line x1="${xs(0)}" y1="${ys(0)}" x2="${xs(X)}" y2="${ys(hc*X)}" stroke="var(--grey)" stroke-width="4" stroke-dasharray="8 6"/><line x1="${xs(0)}" y1="${ys(train)}" x2="${xs(X)}" y2="${ys(train+fc*X)}" stroke="var(--acc)" stroke-width="4"/>`;
+  g+=`<circle cx="${xs(be)}" cy="${ys(hc*be)}" r="8" fill="#fff" stroke="var(--ink)" stroke-width="3"/>`+T(xs(be)+14,ys(hc*be)+28,`break-even ~${(Math.round(be/100)*100).toLocaleString()}`,{s:16,w:700})
+   +T(xs(X)-4,ys(hc*X)-10,'Haiku',{a:'end',s:15,c:'var(--ink2)'})+T(xs(X)-4,ys(train+fc*X)+22,'Whittle (incl. training)',{a:'end',s:15,w:700,c:'var(--acc-ink)'})+T(xs(0)+8,ys(train)+26,'one-off training $'+train.toFixed(2),{s:14,w:700,c:'var(--acc-ink)'});
+  $('#heroBE').innerHTML=`<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative cost: Whittle starts at $${train.toFixed(2)} for training but grows slower; lines cross near ${Math.round(be)} correct answers.">${g}</svg>`;
+  let sc='';
+  if(tw&&tw.d.rows[0]&&tw.d.hosted_baseline){const a=tw.d.rows[0].usd_per_task*1e6,h=tw.d.hosted_baseline.usd_per_task*1e6;
+    sc=`<h3>At scale: 1 million NDA checks</h3><div style="display:grid;grid-template-columns:auto 1fr;gap:12px 20px;align-items:center;margin-top:14px"><b style="font-size:20px">Whittle, self-served</b><div style="display:flex;align-items:center;gap:14px"><div style="height:34px;border-radius:6px;background:var(--acc);width:${a/h*60}%"></div><span class="big0" style="font-size:44px">$${Math.round(a)}</span></div><b style="font-size:20px">Claude Haiku</b><div style="display:flex;align-items:center;gap:14px"><div style="height:34px;border-radius:6px;background:var(--grey2);border:2px solid var(--grey);width:60%"></div><span class="big0" style="font-size:44px;color:var(--ink2)">$${Math.round(h)}</span></div></div>`}
+  $('#heroScale').innerHTML=sc;$('#heroScale').style.display=sc?'':'none';
+  $('#heroCap').innerHTML=`<span class="brand">An AI model is electricity and weights. Own both.</span><details class="howcalc"><summary>How we count</summary>GPU $0.99/hr &times; seconds per answer &divide; accuracy. Training: one-off $${train.toFixed(2)}, paid back after ${Math.round(be).toLocaleString()} answers.</details>`;
+}
+buildFlow();initHero();initDemo();initFigs();initWF();initData();
 </script>
 </body>
 </html>

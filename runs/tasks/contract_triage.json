@@ -1,13 +1,13 @@
 {
  "dataset": "ContractNLI (Stanford), public",
  "n": 100,
- "quality_bar": 0.81,
+ "quality_bar": 0.83,
  "hosted_baseline": {
   "config": "claude-haiku-5-5",
-  "metric": 0.84,
-  "usd_per_task": 5.6008e-05,
-  "usd_per_passed": 6.667619047619048e-05,
-  "s_per_task": 0.09164773702621459
+  "metric": 0.86,
+  "usd_per_task": 5.5998e-05,
+  "usd_per_passed": 6.511395348837209e-05,
+  "s_per_task": 0.06742501258850098
  },
  "client_text_to_third_parties_bytes": 0,
  "egress": [],
@@ -19,35 +19,35 @@
  "metric_name": "accuracy (entailment / contradiction / not_mentioned)",
  "rows": [
   {
-   "config": "qwen2.5-1.5b 0-shot",
+   "config": "qwen2.5-1.5b 3-shot",
    "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
-   "metric": 0.48,
-   "s_per_task": 0.06037697076797485,
-   "usd_per_task": 1.6603666961193082e-05,
-   "usd_per_passed": 3.459097283581892e-05,
+   "metric": 0.6,
+   "s_per_task": 1.0150203680992127,
+   "usd_per_task": 0.0002791306012272835,
+   "usd_per_passed": 0.0004652176687121392,
    "note": "s_per_task = wall time / n under 16-way batched concurrency (throughput, not single-request latency)"
   },
   {
-   "config": "qwen2.5-7b 0-shot",
+   "config": "qwen2.5-7b 3-shot",
    "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
-   "metric": 0.57,
-   "s_per_task": 0.36869618892669676,
-   "usd_per_task": 0.0001013914519548416,
-   "usd_per_passed": 0.00017787974027165196,
+   "metric": 0.67,
+   "s_per_task": 1.0961351990699768,
+   "usd_per_task": 0.0003014371797442436,
+   "usd_per_passed": 0.0004499062384242442,
    "note": "s_per_task = wall time / n under 16-way batched concurrency (throughput, not single-request latency)"
   },
   {
-   "config": "qwen2.5-1.5b-lora-2000",
+   "config": "qwen2.5-1.5b-lora-2000-live",
    "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
-   "metric": 0.93,
-   "s_per_task": 0.06284426927566528,
-   "usd_per_task": 1.728217405080795e-05,
-   "usd_per_passed": 1.858298285033113e-05,
+   "metric": 0.91,
+   "s_per_task": 0.06666588068008422,
+   "usd_per_task": 1.833311718702316e-05,
+   "usd_per_passed": 2.014628262310237e-05,
    "note": "s_per_task = wall time / n under 16-way batched concurrency (throughput, not single-request latency)"
   }
  ],
- "chosen": "qwen2.5-1.5b-lora-2000",
- "chosen_reason": "Cheapest config clearing the bar (0.81): acc 0.93, $0.000019/passed.",
+ "chosen": "qwen2.5-1.5b-lora-2000-live",
+ "chosen_reason": "Cheapest config clearing the bar (0.83): acc 0.91, $0.000020/passed.",
  "notes": [
   "Agent-planned: scout \u2192 baselines \u2192 fine-tune decision \u2192 re-eval \u2192 stop (see timeline).",
   "LoRA run pre-started earlier today (4.6 min) and reused live.",

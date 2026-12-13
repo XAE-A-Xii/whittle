@@ -54,7 +54,7 @@ Style rules: short sentences. Start from physics/economics, not features. Big cl
 >
 > **0.916 against 0.856** on 500 questions it had never seen. Statistically significant.
 >
-> **3.6× cheaper** per correct answer.
+> **3.2× cheaper** per correct answer.
 >
 > **Zero bytes** of contract text sent to any third party. The planner, Claude, only ever sees scores. Every byte that leaves is logged.
 >

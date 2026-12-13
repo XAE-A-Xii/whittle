@@ -18,7 +18,8 @@ hf_cache = modal.Volume.from_name("autotune-hf-cache", create_if_missing=True)
 
 @app.function(image=image, gpu="A10G", timeout=40 * 60,
               volumes={"/adapters": adapters, "/root/.cache/huggingface": hf_cache})
-def train(base: str, rows: list[dict], steps: int = 0, name: str = "", bs: int = 8, micro: int = 2, max_len: int = 1024) -> dict:
+def train(base: str, rows: list[dict], steps: int = 0, name: str = "", bs: int = 8, micro: int = 2, max_len: int = 1024,
+          r: int = 16, alpha: int = 32, lr: float = 2e-4, epochs: int = 1) -> dict:
     import random, torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import LoraConfig, get_peft_model
@@ -30,7 +31,7 @@ def train(base: str, rows: list[dict], steps: int = 0, name: str = "", bs: int =
     model.gradient_checkpointing_enable()
     model.enable_input_require_grads()
     model = get_peft_model(model, LoraConfig(
-        r=16, lora_alpha=32, lora_dropout=0.0, task_type="CAUSAL_LM",
+        r=r, lora_alpha=alpha, lora_dropout=0.0, task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
     for p in model.parameters():  # LoRA weights in fp32 for stable bf16 autocast training
         if p.requires_grad:
@@ -48,8 +49,8 @@ def train(base: str, rows: list[dict], steps: int = 0, name: str = "", bs: int =
     data = [encode(r) for r in rows]
     random.Random(0).shuffle(data)
     accum = bs // micro
-    total = steps or len(data) // bs
-    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=2e-4, weight_decay=0.0)
+    total = steps or epochs * (len(data) // bs)
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.0)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / max(1, total * 0.05)) * max(0.0, 1 - s / total))
     model.train()
     loss_hist = []
@@ -76,14 +77,14 @@ def train(base: str, rows: list[dict], steps: int = 0, name: str = "", bs: int =
     out = Path("/adapters") / name
     model.save_pretrained(str(out))  # adapter_config.json + adapter_model.safetensors
     final = sum(loss_hist[-5:]) / len(loss_hist[-5:])
-    meta = {"base": base, "n": len(rows), "steps": total, "minutes": round((time.time() - t0) / 60, 2), "final_loss": round(final, 4)}
+    meta = {"base": base, "n": len(rows), "steps": total, "minutes": round((time.time() - t0) / 60, 2), "final_loss": round(final, 4), "r": r, "alpha": alpha, "lr": lr, "epochs": epochs}
     (out / "train_meta.json").write_text(json.dumps(meta))
     adapters.commit()
     return {"name": name, **meta}
 
 
 @app.local_entrypoint()
-def main(base: str = "qwen2.5-1.5b", n: int = 2000, steps: int = 0, data: str = "data/train.jsonl", name: str = ""):
+def main(base: str = "qwen2.5-1.5b", n: int = 2000, steps: int = 0, data: str = "data/train.jsonl", name: str = "", r: int = 16, alpha: int = 32, lr: float = 2e-4, epochs: int = 1):
     rows = [json.loads(l) for l in Path(data).read_text().splitlines() if l.strip()][:n]
     print(f"training {base} on {len(rows)} rows")
-    print(train.remote(base, rows, steps, name))
+    print(train.remote(base, rows, steps, name, r=r, alpha=alpha, lr=lr, epochs=epochs))
