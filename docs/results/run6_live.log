@@ -8,7 +8,7 @@ Quality bar: acc >= 0.83
 #5 FINETUNE qwen2.5-1.5b 0-shot - Base models miss the 0.83 bar (1.5b 3-shot acc 0.60, 7b 3-shot acc 0.67), and errors are systematic: 7b labels 20/34 contradictions as not_mentioned, and 1.5b confuses entailment with not_mentioned (14/33). Fine-tuning the cheap 1.5b model (deployed on the shortlist) targets those class confusions at lower cost than moving to a bigger model; fine-tune runs once, so I use it now.
    | Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
    | ✓ Initialized. View run at
-   | https://modal.com/apps/teslapr7/main/ap-QC4McVHzlG2nHEyoqKO5v2
+   | https://modal.com/apps/workspace/main/ap-QC4McVHzlG2nHEyoqKO5v2
    | ✓ Created objects.
    | ├── ✓ Uploaded /Users/prathamarora/projects/fde_hackathon/train.py
    | └── ✓ Created Function train.
@@ -93,7 +93,7 @@ Quality bar: acc >= 0.83
    | WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
    | {'name': 'qwen2.5-1.5b-lora-2000-live', 'base': 'qwen2.5-1.5b', 'n': 2000, 'steps': 250, 'minutes': 4.68, 'final_loss': 0.0324, 'r': 16, 'alpha': 32, 'lr': 0.0002, 'epochs': 1}
    | ✓ App completed. View run at
-   | https://modal.com/apps/teslapr7/main/ap-QC4McVHzlG2nHEyoqKO5v2
+   | https://modal.com/apps/workspace/main/ap-QC4McVHzlG2nHEyoqKO5v2
    | waiting 30s for vLLM containers to see the new adapter
    -> adapter qwen2.5-1.5b-lora-2000-live ready (trained LIVE by the agent during this run on Modal A10G: 2000 rows, 5.7 min wall clock (incl. container start))
 #6 EVAL qwen2.5-1.5b-lora-2000-live - Record 5 is a finetune with null metrics, but the adapter 'qwen2.5-1.5b-lora-2000-live' is available, so the fine-tune has already been run and cannot be repeated. Base models are far below the 0.83 bar (1.5b 0.60, 7b 0.67), and the 7b's errors are systematic (contradiction mostly predicted as not_mentioned: 20 of 34), which suggests fine-tuning should help. Evaluating the existing adapter is the cheapest next step.
