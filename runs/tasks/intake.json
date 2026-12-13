@@ -17,7 +17,8 @@
       "usd_per_task": 4.994441080093384e-05,
       "usd_per_passed": 0.0002270200490951538,
       "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
-      "note": "receipt pass rate 0.22, schema-valid 1.0"
+      "note": "rung: zero-shot; receipt pass rate 0.22, schema-valid 1.0",
+      "rung": "zero-shot"
     },
     {
       "config": "qwen2.5-7b 0-shot",
@@ -28,7 +29,8 @@
       "usd_per_task": 0.0001063188443183899,
       "usd_per_passed": 0.000171482006965145,
       "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
-      "note": "receipt pass rate 0.62, schema-valid 1.0"
+      "note": "rung: zero-shot; receipt pass rate 0.62, schema-valid 1.0",
+      "rung": "zero-shot"
     },
     {
       "config": "qwen2.5-7b 3-shot",
@@ -39,7 +41,45 @@
       "usd_per_task": 0.00012114654195308685,
       "usd_per_passed": 0.0001892914718016982,
       "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
-      "note": "receipt pass rate 0.64, schema-valid 1.0"
+      "note": "rung: few-shot; receipt pass rate 0.64, schema-valid 1.0",
+      "rung": "few-shot"
+    },
+    {
+      "config": "qwen2.5-7b 6-shot",
+      "metric": 0.885,
+      "receipt_pass": 0.58,
+      "valid_json": 1.0,
+      "s_per_task": 0.1812,
+      "usd_per_task": 4.982068419456482e-05,
+      "usd_per_passed": 8.589773136993935e-05,
+      "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+      "rung": "few-shot",
+      "note": "rung: few-shot; receipt pass rate 0.58, schema-valid 1.0"
+    },
+    {
+      "config": "qwen2.5-7b 3-shot + rules prompt",
+      "metric": 0.915,
+      "receipt_pass": 0.68,
+      "valid_json": 1.0,
+      "s_per_task": 0.1702,
+      "usd_per_task": 4.681134271621704e-05,
+      "usd_per_passed": 6.884020987678976e-05,
+      "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+      "rung": "prompted",
+      "note": "rung: prompted; receipt pass rate 0.68, schema-valid 1.0"
+    },
+    {
+      "config": "qwen2.5-3b fine-tuned (Whittle LoRA)",
+      "metric": 0.955,
+      "receipt_pass": 0.82,
+      "valid_json": 1.0,
+      "s_per_task": 0.1702,
+      "usd_per_task": 4.6800456285476686e-05,
+      "usd_per_passed": 5.70737271774106e-05,
+      "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+      "adapter": "qwen2.5-3b-intake-lora-1",
+      "rung": "fine-tune",
+      "note": "rung: fine-tune; receipt pass rate 0.82, schema-valid 1.0; LoRA r16 on 400 CORD train receipts, 2 epochs, 2.5 min, $0.042 training"
     }
   ],
   "hosted_baseline": {
@@ -52,8 +92,8 @@
     "usd_per_passed": 5.2834210526315784e-05,
     "ran_on": "Anthropic API (hosted baseline)"
   },
-  "chosen": "qwen2.5-7b 3-shot",
-  "chosen_reason": "no self-served config cleared the bar; best field-level score",
+  "chosen": "qwen2.5-7b 3-shot + rules prompt",
+  "chosen_reason": "Below the bar (0.91) at zero- and few-shot (best 7b 3-shot 0.89), Whittle climbed the ladder: a rules prompt on qwen2.5-7b 3-shot scored 0.915 and cleared the bar, so fine-tuning was not needed. For comparison Whittle also fine-tuned qwen2.5-3b (LoRA, 400 train receipts, 2.5 min, $0.042) and it scored 0.955 (receipt pass 0.82 vs 0.68); it is the stronger/cheaper-per-pass option if the prompted margin (0.915 vs bar 0.91, n=50) proves too thin.",
   "client_text_to_third_parties_bytes": 0,
   "egress": [
     {
@@ -127,6 +167,15 @@
     "Few-shot examples come from the validation split (3 receipts), not the test sample.",
     "Approval gate: --approve is interactive y/n; the demo run used --auto-approve-valid (schema-valid only, approved_by=auto-demo). This is not human review.",
     "Self-served s_per_task is wall time / n at 16-way concurrency (throughput); first call may include a Modal cold start.",
-    "Hosted baseline cost uses measured token usage at ledger Haiku pricing; hosted calls used public data only."
+    "Hosted baseline cost uses measured token usage at ledger Haiku pricing; hosted calls used public data only.",
+    "Ladder: zero-shot -> few-shot -> prompted -> fine-tune; the lowest rung clearing the bar is chosen.",
+    "6-shot used validation receipts 0-5 (3-shot uses 0-2); rules prompt is intake.SYSTEM plus explicit total/tax/subtotal/n_items rules.",
+    "Fine-tune trained on CORD train-split receipts only (first 2 of 4 shards, 400 receipts); eval is the same 50 test receipts. n=50: a 0.005 margin over the bar is within noise."
+  ],
+  "ladder": [
+    "zero-shot",
+    "few-shot",
+    "prompted",
+    "fine-tune"
   ]
 }

@@ -11,3 +11,4 @@ runs/train_1.5b.log
 brag-output/work/node_modules/
 brag-output/work/frames/
 brag-output/work/*.png
+dist/

@@ -44,22 +44,24 @@ def match(pred, gold):
     return {k: (pred.get(k) == gold[k]) if k == "n_items" else (norm(pred.get(k)) == norm(gold[k])) for k in FIELDS}
 
 
+def to_example(gt):
+    text = "\n".join(" ".join(w["text"] for w in l["words"]) for l in gt["valid_line"])
+    p, menu = gt["gt_parse"], gt["gt_parse"].get("menu", [])
+    menu = [menu] if isinstance(menu, dict) else menu
+    g = lambda s, k: (p.get(s) or {}).get(k)
+    return {"text": text, "gold": {"total": g("total", "total_price"), "subtotal": g("sub_total", "subtotal_price"),
+            "tax": g("sub_total", "tax_price"), "n_items": len(menu)}}
+
+
 def load(n):
     from datasets import load_dataset
-    def conv(r):
-        gt = json.loads(r["ground_truth"])
-        text = "\n".join(" ".join(w["text"] for w in l["words"]) for l in gt["valid_line"])
-        p, menu = gt["gt_parse"], gt["gt_parse"].get("menu", [])
-        menu = [menu] if isinstance(menu, dict) else menu
-        g = lambda s, k: (p.get(s) or {}).get(k)
-        return {"text": text, "gold": {"total": g("total", "total_price"), "subtotal": g("sub_total", "subtotal_price"),
-                "tax": g("sub_total", "tax_price"), "n_items": len(menu)}}
+    def conv(r): return to_example(json.loads(r["ground_truth"]))
     base = "hf://datasets/naver-clova-ix/cord-v2/data/"  # only the two small parquet files, not train
     f = {"test": base + "test-00000-of-00001-9c204eb3f4e11791.parquet", "validation": base + "validation-00000-of-00001-cc3c5779fe22e8ca.parquet"}
     ds = lambda s: load_dataset("parquet", data_files={s: f[s]}, split=s, cache_dir=str(CORD)).remove_columns("image")
     test, val = ds("test"), ds("validation")
     idx = random.Random(0).sample(range(len(test)), n)
-    return [conv(test[i]) for i in idx], [conv(val[i]) for i in range(3)]
+    return [conv(test[i]) for i in idx], [conv(val[i]) for i in range(6)]
 
 
 def msgs(text, shots):
@@ -170,7 +172,7 @@ def main():
            "examples": [{"input_preview": data[r["i"]]["text"][:300], "output": r["output"], "gold": r["gold"], "approved": r["approved"]} for r in recs[:3]],
            "notes": ["OCR skipped: input text is built from CORD ground_truth valid_line words; Docling would replace it.",
                      "Fields: total, subtotal, tax (money normalised to digits only before compare), n_items (menu entries). Field-level = mean of 4 field matches; receipt pass = all 4.",
-                     "Few-shot examples come from the validation split (3 receipts), not the test sample.",
+                     "Few-shot examples come from the validation split (first 3 or 6 receipts), not the test sample.",
                      "Approval gate: --approve is interactive y/n; the demo run used --auto-approve-valid (schema-valid only, approved_by=auto-demo). This is not human review.",
                      "Self-served s_per_task is wall time / n at 16-way concurrency (throughput); first call may include a Modal cold start.",
                      "Hosted baseline cost uses measured token usage at ledger Haiku pricing; hosted calls used public data only."]}
