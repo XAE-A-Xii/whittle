@@ -1,0 +1,15 @@
+#1 BASELINE claude-haiku-5-5 acc=0.84 $/passed=0.000067
+#2 SCOUT - Budget A10G / 24 GB VRAM. Shortlist from Hugging Face + OpenRouter: Qwen/Qwen3-4B-Instruct-2507, Qwen/Qwen2.5-7B-Instruct, Qwen/Qwen2.5-1.5B-Instruct, meta-llama/Llama-3.1-8B-Instruct. Deployed and on the shortlist: qwen2.5-1.5b, qwen2.5-7b; experiments start there.
+Quality bar: acc >= 0.81
+#3 EVAL qwen2.5-1.5b 0-shot - Only the Haiku baseline (acc 0.84) exists; I need cheap self-served base model measurements and their per-class errors before deciding on a fine-tune. Starting with the smallest deployed model, qwen2.5-1.5b zero-shot.
+   -> acc=0.48 s/task=0.060 $/passed=0.000035 below bar
+#4 EVAL qwen2.5-7b 0-shot - The 1.5b zero-shot run scored 0.48 and never predicted contradiction (F1 0.0), but a single small-model baseline is too thin to ground a fine-tune decision. I'll measure the 7b zero-shot first to see whether a larger base model clears the 0.81 bar.
+   -> acc=0.57 s/task=0.369 $/passed=0.000178 below bar
+#5 FINETUNE qwen2.5-1.5b 0-shot - Zero-shot base models miss the 0.81 bar (1.5b acc 0.48, 7b acc 0.57), and both show a systematic gap: contradiction is mostly predicted as not_mentioned (1.5b: 31/34, 7b: 22/34). Fine-tuning the cheapest model should fix that class confusion at lower cost than moving to a bigger model, and fine-tuning can only run once.
+   -> adapter qwen2.5-1.5b-lora-2000 ready (real LoRA run pre-started earlier today on Modal A10G (250 steps, 4.6 min, final loss 0.037; train_meta.json on volume autotune-adapters); reused, not retrained live)
+#6 EVAL qwen2.5-1.5b-lora-2000 - Record 5 shows the fine-tune run produced no metrics (null acc), and the adapter 'qwen2.5-1.5b-lora-2000' is available. I cannot rerun the fine-tune, but I can evaluate the existing adapter. The 1.5b base confuses contradiction with not_mentioned (31 of 34 contradiction cases), a systematic gap that fine-tuning should fix. The 7b base reaches only 0.57 accuracy against the 0.81 bar, so a bigger model is unlikely to be cheaper.
+   -> acc=0.93 s/task=0.063 $/passed=0.000019 PASS
+#7 STOP qwen2.5-1.5b-lora-2000 - The fine-tuned qwen2.5-1.5b LoRA adapter reaches 0.93 accuracy, above the 0.81 bar, with balanced per-class F1 of about 0.91-0.94. It also has the lowest USD per passed task (1.86e-5), cheaper than every other config, so further experiments are unlikely to beat it.
+
+#7 STOP - Cheapest config clearing the bar (0.81): acc 0.93, $0.000019/passed.
+Summary: chosen qwen2.5-1.5b-lora-2000 acc=0.93 $/passed=0.000019 vs claude-haiku-5-5 acc=0.84 $/passed=0.000067

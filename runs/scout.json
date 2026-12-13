@@ -1,0 +1,450 @@
+{
+ "vram_gb": 24.0,
+ "gpu": "A10G",
+ "task": "NDA clause classification (ContractNLI)",
+ "candidates": [
+  {
+   "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+   "params_b": 4.02,
+   "fits": true,
+   "est_vram_gb": 9.7,
+   "downloads": 16903175,
+   "license": "apache-2.0",
+   "openrouter_usd_per_mtok": null,
+   "why": "16.9M downloads, 2025+ family, needs ~9.7 GB of 24"
+  },
+  {
+   "hf_id": "Qwen/Qwen2.5-7B-Instruct",
+   "params_b": 7.62,
+   "fits": true,
+   "est_vram_gb": 18.3,
+   "downloads": 4998618,
+   "license": "apache-2.0",
+   "openrouter_usd_per_mtok": null,
+   "why": "5.0M downloads, older family, needs ~18.3 GB of 24"
+  },
+  {
+   "hf_id": "Qwen/Qwen2.5-1.5B-Instruct",
+   "params_b": 1.54,
+   "fits": true,
+   "est_vram_gb": 3.7,
+   "downloads": 3592027,
+   "license": "apache-2.0",
+   "openrouter_usd_per_mtok": null,
+   "why": "3.6M downloads, older family, needs ~3.7 GB of 24"
+  },
+  {
+   "hf_id": "meta-llama/Llama-3.1-8B-Instruct",
+   "params_b": 8.03,
+   "fits": true,
+   "est_vram_gb": 19.3,
+   "downloads": 3469996,
+   "license": "llama3.1",
+   "openrouter_usd_per_mtok": 0.065,
+   "why": "3.5M downloads, older family, needs ~19.3 GB of 24"
+  },
+  {
+   "hf_id": "Qwen/Qwen2.5-0.5B-Instruct",
+   "params_b": 0.49,
+   "fits": true,
+   "est_vram_gb": 1.2,
+   "downloads": 3335706,
+   "license": "apache-2.0",
+   "openrouter_usd_per_mtok": null,
+   "why": "3.3M downloads, older family, needs ~1.2 GB of 24"
+  },
+  {
+   "hf_id": "meta-llama/Llama-3.2-1B-Instruct",
+   "params_b": 1.24,
+   "fits": true,
+   "est_vram_gb": 3.0,
+   "downloads": 1475555,
+   "license": "llama3.2",
+   "openrouter_usd_per_mtok": null,
+   "why": "1.5M downloads, older family, needs ~3.0 GB of 24"
+  },
+  {
+   "hf_id": "mistralai/Mistral-7B-Instruct-v0.2",
+   "params_b": 7.24,
+   "fits": true,
+   "est_vram_gb": 17.4,
+   "downloads": 850684,
+   "license": "apache-2.0",
+   "openrouter_usd_per_mtok": null,
+   "why": "0.9M downloads, older family, needs ~17.4 GB of 24"
+  },
+  {
+   "hf_id": "microsoft/Phi-4-mini-instruct",
+   "params_b": 3.84,
+   "fits": true,
+   "est_vram_gb": 9.2,
+   "downloads": 282065,
+   "license": "mit",
+   "openrouter_usd_per_mtok": null,
+   "why": "0.3M downloads, 2025+ family, needs ~9.2 GB of 24"
+  },
+  {
+   "hf_id": "meta-llama/Llama-3.2-3B-Instruct",
+   "params_b": 3.21,
+   "fits": true,
+   "est_vram_gb": 7.7,
+   "downloads": 578382,
+   "license": "llama3.2",
+   "openrouter_usd_per_mtok": 0.19,
+   "why": "0.6M downloads, older family, needs ~7.7 GB of 24"
+  },
+  {
+   "hf_id": "meta-llama/Meta-Llama-3-8B-Instruct",
+   "params_b": 8.03,
+   "fits": true,
+   "est_vram_gb": 19.3,
+   "downloads": 558685,
+   "license": "llama3",
+   "openrouter_usd_per_mtok": null,
+   "why": "0.6M downloads, older family, needs ~19.3 GB of 24"
+  },
+  {
+   "hf_id": "google/gemma-2-9b-it",
+   "params_b": 9.24,
+   "fits": true,
+   "est_vram_gb": 22.2,
+   "downloads": 483796,
+   "license": "gemma",
+   "openrouter_usd_per_mtok": null,
+   "why": "0.5M downloads, older family, needs ~22.2 GB of 24"
+  },
+  {
+   "hf_id": "google/gemma-3-1b-it",
+   "params_b": 1.0,
+   "fits": true,
+   "est_vram_gb": 2.4,
+   "downloads": 193147,
+   "license": "gemma",
+   "openrouter_usd_per_mtok": null,
+   "why": "0.2M downloads, 2025+ family, needs ~2.4 GB of 24"
+  }
+ ],
+ "shortlist": [
+  "Qwen/Qwen3-4B-Instruct-2507",
+  "Qwen/Qwen2.5-7B-Instruct",
+  "Qwen/Qwen2.5-1.5B-Instruct",
+  "meta-llama/Llama-3.1-8B-Instruct",
+  "Qwen/Qwen2.5-0.5B-Instruct",
+  "meta-llama/Llama-3.2-1B-Instruct"
+ ],
+ "deployed": [
+  "qwen2.5-1.5b",
+  "qwen2.5-7b"
+ ],
+ "note": "V1 can only evaluate pre-deployed models (qwen2.5-1.5b/3b/7b). Any other shortlisted model needs a `modal deploy` (~3-5 min cold start).",
+ "sources": [
+  "https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B-Instruct",
+  "https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct",
+  "https://huggingface.co/api/models/Qwen/Qwen2.5-14B-Instruct",
+  "https://huggingface.co/api/models/Qwen/Qwen2.5-32B-Instruct",
+  "https://huggingface.co/api/models/Qwen/Qwen2.5-7B-Instruct",
+  "https://huggingface.co/api/models/Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "https://huggingface.co/api/models/Qwen/Qwen3-4B-Instruct-2507",
+  "https://huggingface.co/api/models/google/gemma-2-2b-it",
+  "https://huggingface.co/api/models/google/gemma-2-9b-it",
+  "https://huggingface.co/api/models/google/gemma-3-1b-it",
+  "https://huggingface.co/api/models/google/gemma-3-270m-it",
+  "https://huggingface.co/api/models/meta-llama/Llama-3.1-70B-Instruct",
+  "https://huggingface.co/api/models/meta-llama/Llama-3.1-8B-Instruct",
+  "https://huggingface.co/api/models/meta-llama/Llama-3.2-1B-Instruct",
+  "https://huggingface.co/api/models/meta-llama/Llama-3.2-3B-Instruct",
+  "https://huggingface.co/api/models/meta-llama/Llama-3.3-70B-Instruct",
+  "https://huggingface.co/api/models/meta-llama/Meta-Llama-3-8B-Instruct",
+  "https://huggingface.co/api/models/microsoft/Phi-3-medium-4k-instruct",
+  "https://huggingface.co/api/models/microsoft/Phi-3-mini-128k-instruct",
+  "https://huggingface.co/api/models/microsoft/Phi-3-mini-4k-instruct",
+  "https://huggingface.co/api/models/microsoft/Phi-3.5-MoE-instruct",
+  "https://huggingface.co/api/models/microsoft/Phi-3.5-mini-instruct",
+  "https://huggingface.co/api/models/microsoft/Phi-4-mini-instruct",
+  "https://huggingface.co/api/models/microsoft/Phi-4-multimodal-instruct",
+  "https://huggingface.co/api/models/microsoft/Phi-tiny-MoE-instruct",
+  "https://huggingface.co/api/models/mistralai/Mistral-7B-Instruct-v0.1",
+  "https://huggingface.co/api/models/mistralai/Mistral-7B-Instruct-v0.2",
+  "https://huggingface.co/api/models?filter=text-generation&sort=downloads&limit=50&search=Instruct",
+  "https://huggingface.co/api/models?filter=text-generation&sort=downloads&limit=50&search=gemma",
+  "https://huggingface.co/api/models?filter=text-generation&sort=downloads&limit=50&search=llama-3.2",
+  "https://huggingface.co/api/models?filter=text-generation&sort=downloads&limit=50&search=mistral",
+  "https://huggingface.co/api/models?filter=text-generation&sort=downloads&limit=50&search=phi",
+  "https://huggingface.co/api/models?filter=text-generation&sort=downloads&limit=50&search=qwen2.5",
+  "https://openrouter.ai/api/v1/models"
+ ],
+ "egress": [
+  {
+   "dest": "huggingface.co",
+   "bytes": 96,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 95,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 97,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 93,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 91,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 95,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 61,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 58,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 60,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 66,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 60,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 66,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 66,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 68,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 66,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 69,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 59,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 59,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 67,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 54,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 67,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 66,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 63,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 68,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 65,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 54,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 54,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 69,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 68,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 65,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 56,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 68,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "huggingface.co",
+   "bytes": 64,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  },
+  {
+   "dest": "openrouter.ai",
+   "bytes": 35,
+   "fields": [
+    "url_query_only"
+   ],
+   "contains_client_text": false
+  }
+ ]
+}

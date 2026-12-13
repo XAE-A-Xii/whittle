@@ -1,0 +1,13 @@
+[project]
+name = "fde-hackathon"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "altair>=6.4.0",
+    "anthropic>=2.20.0",
+    "datasets>=5.2.0",
+    "modal>=1.7.0",
+    "openai>=3.68.0",
+    "pandas>=3.1.2",
+    "streamlit>=1.68.0",
+]

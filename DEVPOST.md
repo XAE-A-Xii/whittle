@@ -1,0 +1,62 @@
+# AutoTune: an AutoScientist that builds your sovereign model
+
+**Tagline (≤140 chars):** An agent that fine-tunes and picks the cheapest self-served model that clears your quality bar, with the log to prove it.
+
+**Track:** PRINCEPS Sovereign AI & Compute, Challenge 1 (Sovereign Compute for the Enterprise)
+
+## Short summary
+AutoTune takes a compute budget and a labelled legal task, shortlists open-weight models, runs experiments against a hosted baseline, fine-tunes a LoRA adapter, and stops at the cheapest self-served model that clears the quality bar. Every decision is logged with its reason, and an egress log shows that only metrics reach the planner. Built on public ContractNLI data.
+
+## The problem
+A legal ops lead wants NDA triage, but contracts cannot go to someone else's API. Model pickers in the OptBench style only choose among hosted models, so they cannot help here. Open-weight models are now 72% of OpenRouter top-50 tokens (up from 27% a year earlier), but a small team still has to work out which model fits its GPU, whether prompting is enough, and whether fine-tuning pays for itself. That is the job of an ML engineer. AutoTune does it as an agent.
+
+## What it does
+1. **Scout:** from a compute budget (here 24 GB VRAM on an A10G) it builds a shortlist from the Hugging Face Hub and OpenRouter.
+2. **Hosted baseline:** Claude Haiku 5.5 on the test slice sets the quality bar.
+3. **Agent-planned experiments:** the planner reads per-class F1 and confusion matrices and chooses the next step (model, prompt, few-shot, fine-tune).
+4. **Real LoRA fine-tune:** a LoRA adapter is trained on Modal, then served and re-evaluated.
+5. **Stop** at the cheapest model that clears the bar.
+
+The experiment log is the centrepiece: each row shows decision, reason, result. The egress log lists every outbound request (destination, bytes, field names). The planner sees only metrics, never contract text.
+
+## How we built it
+- **Serving:** Modal, vLLM 0.11 on an A10G with runtime LoRA loading, OpenAI-compatible.
+- **Training:** LoRA with transformers + peft on an A10G, adapters stored on a Modal Volume.
+- **Planner:** Claude Sonnet 5.5, metrics only.
+- **Baseline:** Claude Haiku 5.5, run on public dataset examples only.
+- **Data:** ContractNLI (Stanford NLP), public.
+- **UI:** Streamlit.
+- **Ledger (formulas as in the challenge):** local cost per task = GPU $/hr x seconds per task / 3600, with Modal A10G at $0.99/hr (modal.com/pricing). Hosted cost per task = tokens x published price. Cost per passed task = cost per task / accuracy.
+
+## How we tested it
+- Fixed 100-example stratified ContractNLI test slice (seed 0), disjoint from the training data.
+- Per-class F1 and confusion matrix for every experiment.
+- `check.py` asserts label parsing and the ledger math against hand-calculated values.
+- Results:
+
+| # | Step | Config | Accuracy | F1 (ent / contra / not_m) | s/task | $ per 1,000 passed | Ran on |
+|---|---|---|---|---|---|---|---|
+| 1 | baseline | claude-haiku-5-5 0-shot | 0.84 | 0.81 / 0.85 / 0.87 | 0.092 | $0.0667 | Anthropic API (hosted baseline) |
+| 3 | eval | qwen2.5-1.5b 0-shot | 0.48 | 0.68 / 0.00 / 0.51 | 0.060 | $0.0346 | Modal A10G · vLLM · self-served |
+| 4 | eval | qwen2.5-7b 0-shot | 0.57 | 0.66 / 0.32 / 0.63 | 0.369 | $0.1779 | Modal A10G · vLLM · self-served |
+| 6 | eval | qwen2.5-1.5b-lora-2000 | 0.93 | 0.91 / 0.94 / 0.94 | 0.063 | $0.0186 | Modal A10G · vLLM · self-served |
+
+Quality bar = baseline accuracy − 0.03 = 0.81. Chosen: `qwen2.5-1.5b-lora-2000`: 0.93 accuracy vs Claude Haiku 5.5 at 0.84, 72% lower cost per passed task (3.6× cheaper). Contradiction F1 went from 0.00 (base 1.5B) to 0.94 after fine-tuning.
+
+## What was built at the event, and what existed
+Built at the event: scout, planner and runner loop, ledger, Modal serving and training scripts, UI. Existing tools and data we used (not built by us): ContractNLI, vLLM, transformers, peft, Modal, Hugging Face Hub, OpenRouter, Anthropic API, Streamlit. Data is public only; no client or confidential data was used.
+
+## Honest limitations
+- The fine-tune was pre-run earlier in the morning (4.6 min) and reused in the live run.
+- `not_mentioned` premises are random windows, while other labels use windows centred on the evidence. The model may learn that as a shortcut.
+- Seconds per task is batched throughput, not single-request latency.
+- The scout can only evaluate models already deployed in V1.
+- Inference runs on our own rented Modal GPU, not the laptop; the wifi-off laptop demo is not built.
+
+## What's next
+- Deploy shortlisted models on demand so the scout evaluates any candidate.
+- Export the winning adapter to GGUF for laptop inference with wifi off.
+- Run the same loop on other tasks (intake, redaction).
+
+## Built with
+Python, uv, Modal, vLLM 0.11, transformers, peft, Hugging Face Hub, OpenRouter, Anthropic API (Claude Sonnet 5.5, Haiku 5.5), ContractNLI, Streamlit, pandas.

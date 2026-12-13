@@ -1,0 +1,7 @@
+{"ts": "2026-12-13T10:20:00Z", "dest": "api.anthropic.com", "purpose": "hosted_baseline", "bytes": 212400, "fields": ["premise", "hypothesis"], "contains_client_text": true}
+{"ts": "2026-12-13T10:23:00Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 1210, "fields": ["experiments_summary"], "contains_client_text": false}
+{"ts": "2026-12-13T10:26:00Z", "dest": "autotune-serve--qwen15b.modal.run", "purpose": "modal_eval", "bytes": 98400, "fields": ["premise", "hypothesis"], "contains_client_text": true}
+{"ts": "2026-12-13T10:29:00Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 1834, "fields": ["experiments_summary"], "contains_client_text": false}
+{"ts": "2026-12-13T10:32:00Z", "dest": "autotune-serve--qwen15b.modal.run", "purpose": "modal_eval", "bytes": 101200, "fields": ["premise", "hypothesis"], "contains_client_text": true}
+{"ts": "2026-12-13T10:35:00Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 2410, "fields": ["experiments_summary"], "contains_client_text": false}
+{"ts": "2026-12-13T10:38:00Z", "dest": "autotune-serve--qwen15b.modal.run", "purpose": "modal_eval", "bytes": 99800, "fields": ["premise", "hypothesis"], "contains_client_text": true}

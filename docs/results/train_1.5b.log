@@ -1,0 +1,89 @@
+✓ Initialized. View run at 
+https://modal.com/apps/<workspace>/main/ap-hXYUIv8sUL0xd7pE4Mxqus
+✓ Created objects.
+├── ✓ Uploaded /Users/prathamarora/projects/fde_hackathon/train.py
+└── ✓ Created Function train.
+training qwen2.5-1.5b on 2000 rows
+/usr/local/lib/python3.11/site-packages/huggingface_hub/constants.py:303: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+[1ALoading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+[1ALoading weights:  11%|█         | 36/338 [00:00<00:00, 357.19it/s]
+[1ALoading weights:  21%|██▏       | 72/338 [00:00<00:00, 320.22it/s]
+[1ALoading weights:  31%|███       | 105/338 [00:00<00:00, 298.82it/s]
+[1ALoading weights:  47%|████▋     | 159/338 [00:00<00:00, 359.25it/s]
+[1ALoading weights:  61%|██████    | 205/338 [00:00<00:00, 379.42it/s]
+[1ALoading weights:  72%|███████▏  | 244/338 [00:00<00:00, 361.49it/s]
+[1ALoading weights: 100%|██████████| 338/338 [00:00<00:00, 452.04it/s]
+/usr/local/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+
+[1AFetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]
+[1AFetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1056.01it/s]
+
+[1AFetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+[1AFetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1290.41it/s]
+
+[1AFetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]
+[1AFetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1507.14it/s]
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+/usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+step 1/250 loss 0.6244 elapsed 10s
+step 6/250 loss 0.2777 elapsed 15s
+step 11/250 loss 0.1422 elapsed 21s
+step 16/250 loss 0.1903 elapsed 26s
+step 21/250 loss 0.3404 elapsed 31s
+step 26/250 loss 0.1181 elapsed 37s
+step 31/250 loss 0.2223 elapsed 42s
+step 36/250 loss 0.1337 elapsed 48s
+step 41/250 loss 0.2355 elapsed 53s
+step 46/250 loss 0.1445 elapsed 59s
+step 51/250 loss 0.1509 elapsed 64s
+step 56/250 loss 0.2538 elapsed 69s
+step 61/250 loss 0.0545 elapsed 74s
+step 66/250 loss 0.0053 elapsed 79s
+step 71/250 loss 0.3387 elapsed 85s
+step 76/250 loss 0.0857 elapsed 90s
+step 81/250 loss 0.1653 elapsed 95s
+step 86/250 loss 0.0429 elapsed 101s
+step 91/250 loss 0.1913 elapsed 106s
+step 96/250 loss 0.1380 elapsed 111s
+step 101/250 loss 0.0323 elapsed 116s
+step 106/250 loss 0.0532 elapsed 122s
+step 111/250 loss 0.1316 elapsed 127s
+step 116/250 loss 0.0489 elapsed 132s
+step 121/250 loss 0.0545 elapsed 138s
+step 126/250 loss 0.0237 elapsed 143s
+step 131/250 loss 0.0432 elapsed 148s
+step 136/250 loss 0.1499 elapsed 153s
+step 141/250 loss 0.0287 elapsed 159s
+step 146/250 loss 0.1649 elapsed 164s
+step 151/250 loss 0.1248 elapsed 170s
+step 156/250 loss 0.0139 elapsed 175s
+step 161/250 loss 0.1585 elapsed 180s
+step 166/250 loss 0.0070 elapsed 186s
+step 171/250 loss 0.1783 elapsed 191s
+step 176/250 loss 0.0149 elapsed 196s
+step 181/250 loss 0.2194 elapsed 202s
+step 186/250 loss 0.0171 elapsed 207s
+step 191/250 loss 0.1422 elapsed 212s
+step 196/250 loss 0.0276 elapsed 218s
+step 201/250 loss 0.1342 elapsed 223s
+step 206/250 loss 0.1080 elapsed 228s
+step 211/250 loss 0.0226 elapsed 233s
+step 216/250 loss 0.0434 elapsed 239s
+step 221/250 loss 0.1609 elapsed 244s
+step 226/250 loss 0.0578 elapsed 249s
+step 231/250 loss 0.0068 elapsed 255s
+step 236/250 loss 0.0126 elapsed 260s
+step 241/250 loss 0.0366 elapsed 265s
+step 246/250 loss 0.0127 elapsed 271s
+step 250/250 loss 0.0482 elapsed 275s
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{'name': 'qwen2.5-1.5b-lora-2000', 'base': 'qwen2.5-1.5b', 'n': 2000, 'steps': 250, 'minutes': 4.59, 'final_loss': 0.0373}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/<workspace>/main/ap-hXYUIv8sUL0xd7pE4Mxqus
