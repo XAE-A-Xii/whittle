@@ -1,0 +1,43 @@
+{"ts": "2026-12-13T10:29:59Z", "dest": "api.anthropic.com", "purpose": "hosted_baseline", "bytes": 155817, "fields": ["premise", "hypothesis"], "contains_client_text": false, "note": "public ContractNLI benchmark rows, not client data"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 96, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 95, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 97, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 93, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 91, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 95, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 61, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 58, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 66, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 60, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 68, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 60, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 66, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 69, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 66, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 66, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 67, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 59, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 67, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 66, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 63, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 54, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 59, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 54, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 54, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 65, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 69, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 68, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 68, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 65, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 56, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 64, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "huggingface.co", "purpose": "scout", "bytes": 68, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:00Z", "dest": "openrouter.ai", "purpose": "scout", "bytes": 35, "fields": ["url_query_only"], "contains_client_text": false, "note": "public model metadata only"}
+{"ts": "2026-12-13T10:30:01Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 1057, "fields": ["experiments_summary"], "contains_client_text": false}
+{"ts": "2026-12-13T10:30:08Z", "dest": "teslapr7--autotune-serve-serve-1-5b.us-east.modal.run", "purpose": "self-served", "bytes": 172898, "fields": ["premise", "hypothesis"], "contains_client_text": true, "note": "own Modal deployment"}
+{"ts": "2026-12-13T10:30:09Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 1583, "fields": ["experiments_summary"], "contains_client_text": false}
+{"ts": "2026-12-13T10:30:46Z", "dest": "teslapr7--autotune-serve-serve-7b.us-east.modal.run", "purpose": "self-served", "bytes": 172898, "fields": ["premise", "hypothesis"], "contains_client_text": true, "note": "own Modal deployment"}
+{"ts": "2026-12-13T10:30:48Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 2123, "fields": ["experiments_summary"], "contains_client_text": false}
+{"ts": "2026-12-13T10:30:52Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 2369, "fields": ["experiments_summary"], "contains_client_text": false}
+{"ts": "2026-12-13T10:30:59Z", "dest": "teslapr7--autotune-serve-serve-1-5b.us-east.modal.run", "purpose": "self-served", "bytes": 172898, "fields": ["premise", "hypothesis"], "contains_client_text": true, "note": "own Modal deployment"}
+{"ts": "2026-12-13T10:31:01Z", "dest": "api.anthropic.com", "purpose": "planner", "bytes": 2930, "fields": ["experiments_summary"], "contains_client_text": false}

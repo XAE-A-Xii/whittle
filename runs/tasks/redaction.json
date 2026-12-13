@@ -1,0 +1,117 @@
+{
+ "task_id": "redaction",
+ "title": "Redaction gateway",
+ "user": "customer-ops lead sending notes to a hosted LLM",
+ "pdf_brief": "A local model strips identifiers before any text reaches a hosted model, and a log shows exactly what left the machine",
+ "dataset": "Synthetic insurance-claim/complaint notes (Faker seed 0; not real people)",
+ "n": 40,
+ "metric_name": "PII recall (gold PII strings removed)",
+ "quality_bar": 0.95,
+ "rows": [
+  {
+   "config": "regex-only",
+   "ran_on": "local CPU (regex)",
+   "metric": 0.7083,
+   "s_per_task": 0.0,
+   "usd_per_task": 0.0,
+   "usd_per_passed": null,
+   "note": "notes fully clean 0%; false-redaction rate 0.0% of non-PII words",
+   "notes_clean": 0.0
+  },
+  {
+   "config": "qwen2.5-1.5b + regex",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.9625,
+   "s_per_task": 0.138,
+   "usd_per_task": 3.7949431091547014e-05,
+   "usd_per_passed": 4.896700786006066e-05,
+   "note": "notes fully clean 78%; false-redaction rate 0.0% of non-PII words",
+   "notes_clean": 0.775
+  },
+  {
+   "config": "qwen2.5-7b + regex",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 1.0,
+   "s_per_task": 0.2856,
+   "usd_per_task": 7.855194285511972e-05,
+   "usd_per_passed": 7.855194285511972e-05,
+   "note": "notes fully clean 100%; false-redaction rate 0.0% of non-PII words",
+   "notes_clean": 1.0
+  }
+ ],
+ "hosted_baseline": null,
+ "chosen": "qwen2.5-7b + regex",
+ "chosen_reason": "cheapest config with recall \u2265 0.95 AND \u2265 95% of notes fully clean (a gateway that leaks 1 in 4 notes is not safe)",
+ "client_text_to_third_parties_bytes": 0,
+ "egress": [
+  {
+   "dest": "api.anthropic.com",
+   "purpose": "triage_summary",
+   "bytes": 1445,
+   "contains_client_text": false,
+   "note": "10 redacted notes sent, 0 blocked; log: runs/redaction_egress.jsonl (ts, sha256, preview, residual check per call)"
+  }
+ ],
+ "examples": [
+  {
+   "input_preview": "Customer Megan Chang (DOB 11/13/1964) filed a claim under policy POL-2237192 after water damage in the kitchen. Reach them at gwilliams@example.com or (922) 816-3407.",
+   "output": {
+    "redacted": "Customer [REDACTED] (DOB [REDACTED]) filed a claim under policy [REDACTED] after water damage in the kitchen. Reach them at [EMAIL] or [REDACTED].",
+    "summary": "Category: Property insurance claim (water damage, kitchen); Urgency: Medium-high, as active water damage requires prompt adjuster contact to limit further loss."
+   },
+   "gold": {
+    "pii": [
+     "Megan Chang",
+     "gwilliams@example.com",
+     "(922) 816-3407",
+     "7593 Juan Throughway Apt. 948",
+     "11/13/1964",
+     "POL-2237192"
+    ]
+   },
+   "approved": "n/a"
+  },
+  {
+   "input_preview": "Rachel Sutton lives at 387 Grimes Green Apt. 801 and reported a rear-end collision. Account POL-6589080 is affected; born 04/11/1983. Contact: (936) 608-1018, wcastro@example.com.",
+   "output": {
+    "redacted": "[REDACTED] lives at [REDACTED] and reported a rear-end collision. Account [NUMBER] is affected; born [DATE]. Contact: [REDACTED], [EMAIL]",
+    "summary": "**Category:** Auto insurance claim (rear-end collision) | **Urgency:** Medium-High, as a new claim needing prompt intake and contact, though no injury or severity details are included in the note."
+   },
+   "gold": {
+    "pii": [
+     "Rachel Sutton",
+     "wcastro@example.com",
+     "(936) 608-1018",
+     "387 Grimes Green Apt. 801",
+     "04/11/1983",
+     "POL-6589080"
+    ]
+   },
+   "approved": "n/a"
+  },
+  {
+   "input_preview": "Complaint from John Nguyen: a delayed payout of three weeks. Please call (311) 508-5769 or write to leeashley@example.org. Policy number POL-6582627. Mailing address is 711 Golden Overpass.",
+   "output": {
+    "redacted": "Complaint from [REDACTED]: a delayed payout of three weeks. Please call [PHONE] or write to [EMAIL] Policy number [NUMBER]. Mailing address is [REDACTED].",
+    "summary": "Category: Payout delay complaint (billing/claims) | Urgency: High, since a three-week payout delay risks escalation and customer harm."
+   },
+   "gold": {
+    "pii": [
+     "John Nguyen",
+     "leeashley@example.org",
+     "(311) 508-5769",
+     "711 Golden Overpass",
+     "01/18/1989",
+     "POL-6582627"
+    ]
+   },
+   "approved": "n/a"
+  }
+ ],
+ "notes": [
+  "Hosted triage summaries for 10 notes cost $0.000357 on claude-haiku-5-5 (1012 in / 512 out tokens).",
+  "Synthetic data with templated sentences and formatted PII; real notes are messier, so recall will be lower.",
+  "Recall is exact (case-insensitive) substring absence; partial name fragments count as leaks.",
+  "Regex-only has $0 compute but misses names/addresses; LLM rows' cost is self-served A10G throughput."
+ ]
+}

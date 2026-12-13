@@ -208,21 +208,28 @@ def adapters_on_volume():
 
 
 def run_finetune(cfg):
-    name = f"{cfg['model']}-lora-{cfg['n_train']}"
-    if name in adapters_on_volume():
+    name = f"{cfg['model']}-lora-{cfg['n_train']}" + ("-live" if LIVE_TRAIN else "")
+    if not LIVE_TRAIN and name in adapters_on_volume():
         return name, f"real LoRA run pre-started earlier today on Modal A10G (250 steps, 4.6 min, final loss 0.037; train_meta.json on volume {VOLUME}); reused, not retrained live"
     if DRY: return name, "dry-run: pretend trained"
     t0 = time.time()
-    p = subprocess.Popen(["uv", "run", "modal", "run", "train.py", "--base", cfg["model"], "--n", str(cfg["n_train"])],
+    p = subprocess.Popen(["uv", "run", "modal", "run", "--detach", "train.py", "--base", cfg["model"], "--n", str(cfg["n_train"])] + (["--name", name] if LIVE_TRAIN else []),
                          cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     for line in p.stdout: print("   | " + line.rstrip())
     if p.wait(): raise RuntimeError("train.py failed")
-    return name, f"adapter trained at {now()} from train_meta.json; {cfg['n_train']} rows, {(time.time()-t0)/60:.1f} min"
+    # ponytail: running vLLM containers don't see new Volume files; redeploy so fresh containers mount the new adapter (~2 min + cold start)
+    print("   | redeploying serve.py so the new adapter is visible to vLLM", flush=True)
+    if subprocess.run(["uv", "run", "modal", "deploy", "serve.py"], cwd=ROOT, capture_output=True, text=True).returncode:
+        raise RuntimeError("modal deploy serve.py failed after training")
+    return name, f"trained LIVE by the agent during this run on Modal A10G: {cfg['n_train']} rows, {(time.time()-t0)/60:.1f} min wall clock (incl. container start)"
 
 
 # ---------- main ----------
 def fmt(cfg):
     return cfg["adapter"] or f"{cfg['model']} {cfg['shots']}-shot"
+
+
+LIVE_TRAIN = False
 
 
 def main():
@@ -231,8 +238,10 @@ def main():
     ap.add_argument("--budget", type=int, default=6); ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--reset", action="store_true")
     ap.add_argument("--skip-baseline", action="store_true")
+    ap.add_argument("--live-train", action="store_true", help="agent launches a fresh LoRA run instead of reusing one")
     ap.add_argument("--vram", type=float, default=24, help="client compute budget (GB VRAM) for the scout step")
     a = ap.parse_args(); DRY = a.dry_run
+    global LIVE_TRAIN; LIVE_TRAIN = a.live_train
     RUNS.mkdir(exist_ok=True)
     if a.reset: EXP.write_text(""); EGR.write_text("")
     if DRY:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AutoTune — an AutoScientist that builds your sovereign model</title>
+<title>Whittle — an AI scientist that builds your sovereign model</title>
 <style>
 :root{
   --bg:#0a0c0f; --surface:#12151a; --surface2:#181c23; --line:#252a33; --line2:#323945;
@@ -163,8 +163,8 @@ footer b{color:var(--text);font-weight:600}
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <div class="eyebrow">AutoTune · lab notebook</div>
-  <h1>An AutoScientist that builds <em>your sovereign model</em>.</h1>
+  <div class="eyebrow">Whittle · lab notebook</div>
+  <h1>An AI scientist that builds <em>your sovereign model</em>.</h1>
   <p class="lede">An agent scouts open-weight models, fine-tunes one on infrastructure you control, and ships the cheapest that clears your quality bar. Client text never leaves it.</p>
   <div class="meta" id="meta"></div>
   <div class="bar">
@@ -443,7 +443,7 @@ function wfCard([id,name]){
    <div class="big"><b>${ch?f(ch.metric):'—'}</b><span>${esc(t.metric_name)} vs bar ${f(bar)}</span>${pass==null?'':pass?'<span class="verdict pass">✓ PASS</span>':'<span class="verdict fail">✗ BELOW BAR</span>'}</div>
    <div class="cost">${ch?`<b>${usd(ch.usd_per_passed*1000,4)}</b> per 1,000 passed`:''}${hb?` vs ${usd(hb.usd_per_passed*1000,4)} hosted${cheap?` · <b>${cheap.toFixed(1)}× cheaper</b>`:''}`:''}</div>
    <div class="zb ${b===0?'ok':'no'}">${b===0?'✓ ':'⚠ '}client text to third parties: ${b??'?'} bytes</div>
-   ${id==='contract_triage'?'<a class="lnk" href="#h-log">See the AutoScientist log ↓</a>':''}
+   ${id==='contract_triage'?'<a class="lnk" href="#h-log">See the agent log ↓</a>':''}
    <details><summary>All rows, notes, examples</summary>
     <div class="tblwrap"><table class="t"><thead><tr><th>Config</th><th class="n">${esc(t.metric_name)}</th><th class="n">s/task</th><th class="n">$/passed</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.config)}${r.config===t.chosen?' ★':''}${r.note?`<br><small style="color:var(--dim)">${esc(r.note)}</small>`:''}</td><td class="n">${f(r.metric)}</td><td class="n">${r.s_per_task!=null?(+r.s_per_task).toFixed(3):'—'}</td><td class="n">${r.usd_per_passed!=null?usd(r.usd_per_passed,7):'—'}</td></tr>`).join('')}${hb?`<tr><td>${esc(hb.config)} (hosted baseline)</td><td class="n">${f(hb.metric)}</td><td class="n">${hb.s_per_task!=null?(+hb.s_per_task).toFixed(3):'—'}</td><td class="n">${usd(hb.usd_per_passed,7)}</td></tr>`:''}</tbody></table></div>
     ${t.chosen_reason?`<div class="note"><b>Why:</b> ${esc(t.chosen_reason)}</div>`:''}

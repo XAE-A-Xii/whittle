@@ -1,0 +1,84 @@
+#1 BASELINE claude-haiku-5-5 acc=0.85 $/passed=0.000066
+#2 SCOUT - Budget A10G / 24 GB VRAM. Shortlist from Hugging Face + OpenRouter: Qwen/Qwen3-4B-Instruct-2507, Qwen/Qwen2.5-7B-Instruct, Qwen/Qwen2.5-1.5B-Instruct, meta-llama/Llama-3.1-8B-Instruct. Deployed and on the shortlist: qwen2.5-1.5b, qwen2.5-7b; experiments start there.
+Quality bar: acc >= 0.82
+#3 EVAL qwen2.5-1.5b 3-shot - Only the Haiku baseline (acc 0.85) has been measured; I need cheap self-served base-model errors before deciding on a fine-tune. Starting with the smallest deployed model, qwen2.5-1.5b at 3 shots, to see its per-class confusion.
+   -> acc=0.61 s/task=0.065 $/passed=0.000029 below bar
+#4 EVAL qwen2.5-7b 3-shot - Qwen2.5-1.5B 3-shot reaches only 0.61 acc, below the 0.82 bar, and the errors are spread across classes (entailment is often predicted as not_mentioned), so there is no clear systematic gap to fine-tune against yet. Measuring the 7B model few-shot is the cheapest next step to see if a self-served base model can clear the bar before spending the one fine-tune.
+   -> acc=0.66 s/task=0.112 $/passed=0.000047 below bar
+#5 FINETUNE qwen2.5-1.5b 0-shot - Base models miss the 0.82 bar (1.5b 0.61, 7b 0.66), and errors are systematic: 7b sends 21/34 contradiction cases to not_mentioned, and 1.5b also confuses entailment and contradiction with not_mentioned. A one-time fine-tune of the cheapest model (1.5b, usd_per_passed 2.9e-5) should fix this class confusion more cheaply than moving to a larger model.
+   | Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+   | ✓ Initialized. View run at
+   | https://modal.com/apps/teslapr7/main/ap-7b6eF4juUJw82jP928QNIu
+   | ✓ Created objects.
+   | ├── ✓ Uploaded /Users/prathamarora/projects/fde_hackathon/train.py
+   | └── ✓ Created Function train.
+   | training qwen2.5-1.5b on 2000 rows
+   | /usr/local/lib/python3.11/site-packages/huggingface_hub/constants.py:303: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+   |   warnings.warn(
+   | [transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+   | 
+   | [1ALoading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+   | [1ALoading weights:  28%|██▊       | 94/338 [00:00<00:00, 878.36it/s]
+   | [1ALoading weights:  54%|█████▍    | 182/338 [00:00<00:00, 600.96it/s]
+   | [1ALoading weights:  73%|███████▎  | 247/338 [00:00<00:00, 592.88it/s]
+   | [1ALoading weights:  91%|█████████▏| 309/338 [00:00<00:00, 539.42it/s]
+   | [1ALoading weights: 100%|██████████| 338/338 [00:00<00:00, 629.16it/s]
+   | /usr/local/lib/python3.11/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+   |   warnings.warn(
+   | 
+   | [1AFetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]
+   | [1AFetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1123.32it/s]
+   | 
+   | [1AFetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+   | [1AFetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1449.06it/s]
+   | 
+   | [1AFetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]
+   | [1AFetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 1658.83it/s]
+   | [transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+   | /usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+   |   warn_once(FP_FUSION_DEFAULT_WARNING)
+   | step 1/250 loss 0.6244 elapsed 9s
+   | step 6/250 loss 0.2473 elapsed 14s
+   | step 11/250 loss 0.1371 elapsed 20s
+   | step 16/250 loss 0.2071 elapsed 25s
+   | step 21/250 loss 0.2916 elapsed 30s
+   | step 26/250 loss 0.1182 elapsed 35s
+   | step 31/250 loss 0.1998 elapsed 41s
+   | step 36/250 loss 0.1426 elapsed 46s
+   | step 41/250 loss 0.2805 elapsed 51s
+   | step 46/250 loss 0.1340 elapsed 57s
+   | step 51/250 loss 0.1304 elapsed 62s
+   | step 56/250 loss 0.2183 elapsed 67s
+   | step 61/250 loss 0.0554 elapsed 73s
+   | step 66/250 loss 0.0043 elapsed 78s
+   | step 71/250 loss 0.2650 elapsed 83s
+   | step 76/250 loss 0.0830 elapsed 88s
+   | step 81/250 loss 0.1703 elapsed 93s
+   | step 86/250 loss 0.0707 elapsed 99s
+   | step 91/250 loss 0.1882 elapsed 104s
+   | step 96/250 loss 0.1316 elapsed 109s
+   | step 101/250 loss 0.0617 elapsed 115s
+   | step 106/250 loss 0.1068 elapsed 120s
+   | step 111/250 loss 0.1511 elapsed 125s
+   | step 116/250 loss 0.0350 elapsed 131s
+   | step 121/250 loss 0.0427 elapsed 136s
+   | step 126/250 loss 0.0263 elapsed 141s
+   | step 131/250 loss 0.0970 elapsed 147s
+   | step 136/250 loss 0.1293 elapsed 152s
+   | step 141/250 loss 0.0462 elapsed 158s
+   | step 146/250 loss 0.1727 elapsed 163s
+   | step 151/250 loss 0.1916 elapsed 168s
+   | step 156/250 loss 0.0204 elapsed 174s
+   | step 161/250 loss 0.1510 elapsed 179s
+   | step 166/250 loss 0.0098 elapsed 184s
+   | step 171/250 loss 0.2484 elapsed 189s
+   | step 176/250 loss 0.0100 elapsed 195s
+   | step 181/250 loss 0.2297 elapsed 200s
+   | step 186/250 loss 0.0530 elapsed 205s
+   | step 191/250 loss 0.1203 elapsed 210s
+   | step 196/250 loss 0.0281 elapsed 216s
+   | step 201/250 loss 0.1203 elapsed 221s
+   | step 206/250 loss 0.0912 elapsed 226s
+   | step 211/250 loss 0.0131 elapsed 231s
+   | step 216/250 loss 0.0469 elapsed 236s
+   | step 221/250 loss 0.1694 elapsed 242s

@@ -1,4 +1,4 @@
-# Spec: AutoTune — V1 (hackathon build, submit by 11:30 GMT)
+# Spec: Whittle — V1 (hackathon build, submit by 11:30 GMT)
 
 ## Objective
 An "AutoScientist" agent that finds and **builds** the right self-served model for an enterprise legal task.
@@ -7,7 +7,7 @@ An "AutoScientist" agent that finds and **builds** the right self-served model f
 - **Task:** ContractNLI. Given an NDA passage and a hypothesis ("Receiving party may share info with employees"), label it `entailment` / `contradiction` / `not_mentioned`.
 - **Loop:** the agent runs baselines → reads per-class failures → chooses next experiment → **actually fine-tunes a LoRA** → re-evaluates → ships the cheapest model that clears the quality bar.
 - **Hero of the demo:** the experiment log, where every step shows *decision → reason → result*.
-- **Moat vs OptBench-style pickers:** they choose between hosted models; AutoTune trains the client's own model, and client text never leaves infrastructure we control.
+- **Moat vs hosted-model pickers:** they choose between hosted APIs; Whittle trains the client's own model, and client text never leaves infrastructure we control.
 
 ### User stories
 1. As the legal ops lead, I set a quality bar (e.g. ≥ hosted-baseline accuracy − 3 pts) and get a recommended model, with the evidence behind it.

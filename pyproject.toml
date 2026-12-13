@@ -6,6 +6,7 @@ dependencies = [
     "altair>=6.4.0",
     "anthropic>=2.20.0",
     "datasets>=5.2.0",
+    "faker>=40.69.0",
     "modal>=1.7.0",
     "openai>=3.68.0",
     "pandas>=3.1.2",

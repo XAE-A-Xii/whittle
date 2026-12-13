@@ -1,14 +1,14 @@
-# AutoTune: an AutoScientist that builds your sovereign model
+# Whittle: an AI scientist that builds your sovereign model
 
 **Tagline (≤140 chars):** An agent that fine-tunes and picks the cheapest self-served model that clears your quality bar, with the log to prove it.
 
 **Track:** PRINCEPS Sovereign AI & Compute, Challenge 1 (Sovereign Compute for the Enterprise)
 
 ## Short summary
-AutoTune takes a compute budget and a labelled legal task, shortlists open-weight models, runs experiments against a hosted baseline, fine-tunes a LoRA adapter, and stops at the cheapest self-served model that clears the quality bar. Every decision is logged with its reason, and an egress log shows that only metrics reach the planner. Built on public ContractNLI data.
+Whittle takes a compute budget and a labelled legal task, shortlists open-weight models, runs experiments against a hosted baseline, fine-tunes a LoRA adapter, and stops at the cheapest self-served model that clears the quality bar. Every decision is logged with its reason, and an egress log shows that only metrics reach the planner. Built on public ContractNLI data.
 
 ## The problem
-A legal ops lead wants NDA triage, but contracts cannot go to someone else's API. Model pickers in the OptBench style only choose among hosted models, so they cannot help here. Open-weight models are now 72% of OpenRouter top-50 tokens (up from 27% a year earlier), but a small team still has to work out which model fits its GPU, whether prompting is enough, and whether fine-tuning pays for itself. That is the job of an ML engineer. AutoTune does it as an agent.
+A legal ops lead wants NDA triage, but contracts cannot go to someone else's API. Tools that compare hosted APIs can't help here, because the data can't go to a hosted API. Open-weight models are now 72% of OpenRouter top-50 tokens (up from 27% a year earlier), but a small team still has to work out which model fits its GPU, whether prompting is enough, and whether fine-tuning pays for itself. That is the job of an ML engineer. Whittle does it as an agent.
 
 ## What it does
 1. **Scout:** from a compute budget (here 24 GB VRAM on an A10G) it builds a shortlist from the Hugging Face Hub and OpenRouter.
@@ -45,6 +45,22 @@ Quality bar = baseline accuracy − 0.03 = 0.81. Chosen: `qwen2.5-1.5b-lora-2000
 
 ## What was built at the event, and what existed
 Built at the event: scout, planner and runner loop, ledger, Modal serving and training scripts, UI. Existing tools and data we used (not built by us): ContractNLI, vLLM, transformers, peft, Modal, Hugging Face Hub, OpenRouter, Anthropic API, Streamlit. Data is public only; no client or confidential data was used.
+
+### Held-out check: 500 fresh questions (evals.py)
+500 stratified items from the official ContractNLI test split, disjoint from the 100-item dev slice and from training documents.
+
+| Model | Accuracy | 95% CI | F1 ent / contra / not_m |
+|---|---|---|---|
+| Claude Haiku 5.5 (hosted) | 0.856 | 0.824–0.886 | 0.85 / 0.87 / 0.85 |
+| Qwen2.5-1.5B zero-shot | 0.536 | 0.492–0.578 | 0.74 / 0.02 / 0.58 |
+| Qwen2.5-7B zero-shot | 0.628 | 0.588–0.668 | 0.72 / 0.44 / 0.67 |
+| **Qwen2.5-1.5B + LoRA (ours)** | **0.916** | **0.890–0.940** | 0.91 / 0.91 / 0.93 |
+
+Paired exact McNemar test on the same items: LoRA vs Haiku, 46 items only LoRA got right vs 16 only Haiku, p = 1.8e-4.
+
+**Where it is weaker (we tested for it):**
+- **Shortcut control.** On "hard not_mentioned" items, where the excerpt is centred on evidence for a *different* clause so it looks relevant, LoRA scores 0.79 vs Haiku 0.90. Part of the gain comes from learning that irrelevant-looking text means not_mentioned. The fix is retraining with hard negatives.
+- **Longer context.** With 3,500-character excerpts, LoRA drops to 0.852 and Haiku to 0.844, so they are level.
 
 ## Honest limitations
 - The fine-tune was pre-run earlier in the morning (4.6 min) and reused in the live run.

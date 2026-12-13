@@ -1,0 +1,56 @@
+{
+ "dataset": "ContractNLI (Stanford), public",
+ "n": 100,
+ "quality_bar": 0.81,
+ "hosted_baseline": {
+  "config": "claude-haiku-5-5",
+  "metric": 0.84,
+  "usd_per_task": 5.6008e-05,
+  "usd_per_passed": 6.667619047619048e-05,
+  "s_per_task": 0.09164773702621459
+ },
+ "client_text_to_third_parties_bytes": 0,
+ "egress": [],
+ "examples": [],
+ "task_id": "contract_triage",
+ "title": "Contract triage",
+ "user": "in-house legal ops lead",
+ "pdf_brief": "A local model checks an NDA against a playbook and flags the clauses a lawyer should read",
+ "metric_name": "accuracy (entailment / contradiction / not_mentioned)",
+ "rows": [
+  {
+   "config": "qwen2.5-1.5b 0-shot",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.48,
+   "s_per_task": 0.06037697076797485,
+   "usd_per_task": 1.6603666961193082e-05,
+   "usd_per_passed": 3.459097283581892e-05,
+   "note": "s_per_task = wall time / n under 16-way batched concurrency (throughput, not single-request latency)"
+  },
+  {
+   "config": "qwen2.5-7b 0-shot",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.57,
+   "s_per_task": 0.36869618892669676,
+   "usd_per_task": 0.0001013914519548416,
+   "usd_per_passed": 0.00017787974027165196,
+   "note": "s_per_task = wall time / n under 16-way batched concurrency (throughput, not single-request latency)"
+  },
+  {
+   "config": "qwen2.5-1.5b-lora-2000",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.93,
+   "s_per_task": 0.06284426927566528,
+   "usd_per_task": 1.728217405080795e-05,
+   "usd_per_passed": 1.858298285033113e-05,
+   "note": "s_per_task = wall time / n under 16-way batched concurrency (throughput, not single-request latency)"
+  }
+ ],
+ "chosen": "qwen2.5-1.5b-lora-2000",
+ "chosen_reason": "Cheapest config clearing the bar (0.81): acc 0.93, $0.000019/passed.",
+ "notes": [
+  "Agent-planned: scout \u2192 baselines \u2192 fine-tune decision \u2192 re-eval \u2192 stop (see timeline).",
+  "LoRA run pre-started earlier today (4.6 min) and reused live.",
+  "not_mentioned excerpts are random windows; possible shortcut."
+ ]
+}

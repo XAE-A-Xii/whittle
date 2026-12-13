@@ -1,4 +1,4 @@
-# AutoTune: an AutoScientist for sovereign models (Challenge 1)
+# Whittle: an AI scientist for sovereign models (Challenge 1)
 
 ## Problem Statement
 How might we let an in-house legal ops lead get hosted-API quality on NDA triage from a model they run themselves, at a fraction of the cost per task, without a single clause leaving their machine?

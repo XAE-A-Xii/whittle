@@ -1,0 +1,254 @@
+main 500 Counter({'contradiction': 167, 'not_mentioned': 167, 'entailment': 166}) hard 150
+qwen1.5b-lora|hard_nm_randwin 10 s
+qwen7b-base|hard_nm_randwin 19 s
+{
+ "models": {
+  "haiku": {
+   "acc": 0.856,
+   "acc_ci95": [
+    0.824,
+    0.886
+   ],
+   "acc_wilson95": [
+    0.822508879125479,
+    0.8840623924805178
+   ],
+   "f1": {
+    "entailment": 0.8544303797468354,
+    "contradiction": 0.8660436137071651,
+    "not_mentioned": 0.8484848484848485
+   },
+   "f1_ci95": {
+    "entailment": [
+     0.8092105263157895,
+     0.8936170212765957
+    ],
+    "contradiction": [
+     0.821917808219178,
+     0.9026548672566371
+    ],
+    "not_mentioned": [
+     0.8073878627968337,
+     0.8876080691642652
+    ]
+   },
+   "macro_f1": 0.8563196139796164,
+   "n": 500,
+   "unparsed": 0
+  },
+  "qwen1.5b-base": {
+   "acc": 0.536,
+   "acc_ci95": [
+    0.492,
+    0.578
+   ],
+   "acc_wilson95": [
+    0.4921784303653344,
+    0.5792725971004407
+   ],
+   "f1": {
+    "entailment": 0.7375,
+    "contradiction": 0.023121387283236993,
+    "not_mentioned": 0.5838264299802761
+   },
+   "f1_ci95": {
+    "entailment": [
+     0.6808510638297872,
+     0.7905604719764012
+    ],
+    "contradiction": [
+     0.0,
+     0.058823529411764705
+    ],
+    "not_mentioned": [
+     0.5313807531380753,
+     0.633147113594041
+    ]
+   },
+   "macro_f1": 0.44814927242117103,
+   "n": 500,
+   "unparsed": 0
+  },
+  "qwen1.5b-lora": {
+   "acc": 0.916,
+   "acc_ci95": [
+    0.89,
+    0.94
+   ],
+   "acc_wilson95": [
+    0.8884001169044928,
+    0.9372562004777957
+   ],
+   "f1": {
+    "entailment": 0.9080118694362018,
+    "contradiction": 0.9134328358208955,
+    "not_mentioned": 0.926829268292683
+   },
+   "f1_ci95": {
+    "entailment": [
+     0.8729281767955801,
+     0.9386503067484663
+    ],
+    "contradiction": [
+     0.8785046728971962,
+     0.9438775510204082
+    ],
+    "not_mentioned": [
+     0.8944099378881988,
+     0.9556962025316456
+    ]
+   },
+   "macro_f1": 0.9160913245165934,
+   "n": 500,
+   "unparsed": 0
+  },
+  "qwen7b-base": {
+   "acc": 0.628,
+   "acc_ci95": [
+    0.588,
+    0.668
+   ],
+   "acc_wilson95": [
+    0.5848081115127891,
+    0.6692399861432996
+   ],
+   "f1": {
+    "entailment": 0.7247386759581882,
+    "contradiction": 0.4369747899159664,
+    "not_mentioned": 0.6652631578947369
+   },
+   "f1_ci95": {
+    "entailment": [
+     0.6595744680851063,
+     0.775
+    ],
+    "contradiction": [
+     0.35714285714285715,
+     0.5098039215686274
+    ],
+    "not_mentioned": [
+     0.6153846153846154,
+     0.7123287671232876
+    ]
+   },
+   "macro_f1": 0.6089922079229638,
+   "n": 500,
+   "unparsed": 0
+  }
+ },
+ "mcnemar": {
+  "lora_vs_haiku": {
+   "a_only": 46,
+   "b_only": 16,
+   "p": 0.00017632711255144299
+  },
+  "lora_vs_qwen1.5b-base": {
+   "a_only": 204,
+   "b_only": 14,
+   "p": 2.0886640763040952e-44
+  },
+  "lora_vs_qwen7b-base": {
+   "a_only": 162,
+   "b_only": 18,
+   "p": 3.7400797319443574e-30
+  }
+ },
+ "shortcut_control": {
+  "haiku": {
+   "hard_nm_acc": 0.9,
+   "same_items_random_window_acc": 0.92,
+   "hard_nm_wilson95": [
+    0.8415639255193983,
+    0.9384591631640268
+   ],
+   "n": 150,
+   "pred_dist": {
+    "contradiction": 11,
+    "not_mentioned": 135,
+    "entailment": 4
+   }
+  },
+  "qwen1.5b-base": {
+   "hard_nm_acc": 0.8733333333333333,
+   "same_items_random_window_acc": 0.84,
+   "hard_nm_wilson95": [
+    0.8106321928453123,
+    0.9173893565925509
+   ],
+   "n": 150,
+   "pred_dist": {
+    "not_mentioned": 131,
+    "entailment": 15,
+    "contradiction": 4
+   }
+  },
+  "qwen1.5b-lora": {
+   "hard_nm_acc": 0.7933333333333333,
+   "same_items_random_window_acc": 0.92,
+   "hard_nm_wilson95": [
+    0.7216049669151186,
+    0.8504119647860597
+   ],
+   "n": 150,
+   "pred_dist": {
+    "contradiction": 19,
+    "not_mentioned": 119,
+    "entailment": 12
+   }
+  },
+  "qwen7b-base": {
+   "hard_nm_acc": 0.9333333333333333,
+   "same_items_random_window_acc": 0.94,
+   "hard_nm_wilson95": [
+    0.8816364734751868,
+    0.9633885392651903
+   ],
+   "n": 150,
+   "pred_dist": {
+    "not_mentioned": 140,
+    "contradiction": 8,
+    "entailment": 2
+   }
+  }
+ },
+ "long_context_3500": {
+  "haiku": {
+   "acc_3500": 0.844,
+   "acc_main": 0.856,
+   "wilson95_3500": [
+    0.8095845658230335,
+    0.8731696966277049
+   ]
+  },
+  "qwen1.5b-base": {
+   "acc_3500": 0.498,
+   "acc_main": 0.536,
+   "wilson95_3500": [
+    0.45435606501666037,
+    0.5416744334574632
+   ]
+  },
+  "qwen1.5b-lora": {
+   "acc_3500": 0.852,
+   "acc_main": 0.916,
+   "wilson95_3500": [
+    0.818193200072725,
+    0.880439068481519
+   ]
+  },
+  "qwen7b-base": {
+   "acc_3500": 0.532,
+   "acc_main": 0.628,
+   "wilson95_3500": [
+    0.48818530469160204,
+    0.5753267197224202
+   ]
+  }
+ },
+ "cost": {
+  "haiku_usd_main": 0.027974,
+  "haiku_usd_per_task": 5.5948e-05,
+  "haiku_usd_per_correct": 6.535981308411215e-05
+ },
+ "notes": "main = 500 stratified (<=167/class) from official test split, excluding the 100 dev-slice ids; docs disjoint from train+dev pool by split. Wilson and percentile-bootstrap(2000) CIs; McNemar exact two-sided; hard_nm = NM hypothesis paired with evidence window of a different hypothesis in same doc."
+}

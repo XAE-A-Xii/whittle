@@ -1,4 +1,4 @@
-# AutoTune: an AutoScientist that builds your sovereign model
+# Whittle: an AI scientist that builds your sovereign model
 
 Agent that scouts open models for a compute budget, runs experiments, fine-tunes a LoRA, and stops at the cheapest model clearing the quality bar (ContractNLI, public data).
 

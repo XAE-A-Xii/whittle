@@ -1,7 +1,7 @@
 import json, os
 import altair as alt, pandas as pd, streamlit as st
 
-st.set_page_config(page_title="AutoTune", layout="wide")
+st.set_page_config(page_title="Whittle", layout="wide")
 st.markdown("""<style>html,body,[class*=css]{font-size:18px}
 .card{border:2px solid #ccc;border-radius:8px;padding:12px 16px;margin:8px 0;background:#fff;color:#111}
 .card.ft{border-color:#6a1b9a;background:#f6eefb}.card.scout{border-color:#00796b;background:#e6f4f2}.card.stop{border-color:#1b7f3b;background:#eaf7ee}
@@ -27,7 +27,7 @@ def cfgstr(c):
 
 def key(c): return (c.get("model"), c.get("adapter"), c.get("shots"))
 
-st.title("AutoTune — an AutoScientist that builds your sovereign model")
+st.title("Whittle — an AI scientist that builds your sovereign model")
 
 @st.fragment(run_every=2)
 def page():

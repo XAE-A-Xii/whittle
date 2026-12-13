@@ -1,0 +1,140 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0a0c0f;--surface:#12151a;--surface2:#181c23;--line:#252a33;--line2:#323945;--text:#f1f3f5;--muted:#a3acb9;--dim:#7b8594;
+--accent:#ffb347;--eval:#6aa9ff;--scout:#4fd1c5;--good:#4ade80;--bad:#ff7a70;
+--mono:"SF Mono",ui-monospace,Menlo,monospace;--sans:Inter,-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#glow{position:absolute;inset:0;background:radial-gradient(1100px 420px at 18% -8%,rgba(255,179,71,.09),transparent 70%)}
+.scene{position:absolute;inset:0;padding:100px 160px;opacity:0;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{font:600 22px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.step{font:600 22px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:22px}
+.h{font-size:64px;font-weight:650;letter-spacing:-.03em;line-height:1.08}
+.hook{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;font-weight:650;letter-spacing:-.035em;text-align:center}
+.reveal h1{font-size:120px;line-height:1.0;font-weight:700;letter-spacing:-.04em;margin-top:30px}
+.reveal h1 em{font-style:normal;color:var(--accent)}
+.chip{display:inline-flex;gap:12px;align-items:center;font:600 26px var(--mono);border:1px solid var(--line2);background:var(--surface);border-radius:10px;padding:12px 20px;color:var(--text)}
+.chip i{font-style:normal;color:var(--scout)}
+table{border-collapse:collapse;width:100%;margin-top:34px;font-size:32px}
+td,th{padding:18px 22px;border-bottom:1px solid var(--line);text-align:left}
+th{font:600 20px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+td.m{font-family:var(--mono);font-size:30px}
+td.ok{color:var(--good);font-weight:650}
+.src{margin-top:26px;font-size:24px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 32px;display:flex;align-items:center;gap:28px;margin-top:22px}
+.card .cfg{font:600 32px var(--mono);flex:1}
+.card .acc{font-size:60px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.badge{font:700 22px var(--mono);letter-spacing:.08em;border-radius:8px;padding:8px 14px}
+.badge.bad{color:var(--bad);border:1px solid rgba(255,122,112,.5);background:rgba(255,122,112,.08)}
+.flag{font:600 24px var(--mono);color:var(--bad)}
+.decide{margin-top:40px;padding:30px 36px;border:1px solid rgba(255,179,71,.45);background:rgba(255,179,71,.07);border-radius:14px}
+.decide .lab{font:600 20px var(--mono);letter-spacing:.14em;color:var(--accent);margin-bottom:12px}
+.decide .txt{font-size:52px;font-weight:650;letter-spacing:-.02em;min-height:62px}
+.caret{display:inline-block;width:4px;height:52px;background:var(--accent);vertical-align:-8px;margin-left:6px}
+.big{display:flex;gap:90px;align-items:flex-end;margin-top:60px}
+.num{font-size:260px;font-weight:750;letter-spacing:-.05em;line-height:.9;color:var(--accent);font-variant-numeric:tabular-nums}
+.vs{font-size:44px;color:var(--muted);line-height:1.3;padding-bottom:30px}
+.vs b{color:var(--text);font-size:72px;font-weight:700;display:block;letter-spacing:-.03em}
+.cheap{margin-top:56px;font-size:58px;font-weight:650;letter-spacing:-.02em}
+.cheap b{color:var(--accent)}
+.zero{font-size:200px;font-weight:750;letter-spacing:-.05em;color:var(--good);line-height:.95}
+.zero span{display:block;font-size:64px;color:var(--text);font-weight:650;letter-spacing:-.02em;margin-top:18px}
+.wf{display:flex;gap:20px;flex-wrap:wrap;margin-top:60px}
+.wf .chip{font:600 30px var(--sans);padding:18px 28px}
+.wf .chip b{color:var(--good)}
+.cap{margin-top:24px;font-size:28px;color:var(--muted)}
+.outro{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:100%}
+.word{font-size:180px;font-weight:750;letter-spacing:-.05em;color:var(--accent);line-height:1}
+.tag{font-size:56px;font-weight:600;letter-spacing:-.02em;margin-top:26px}
+.repo{font:500 34px var(--mono);color:var(--muted);margin-top:40px}
+.stack{font:500 24px var(--mono);color:var(--dim);margin-top:16px}
+</style></head>
+<body>
+<div id="glow"></div>
+
+<div class="scene" id="s1"><div class="hook"><div id="hk">Your contracts can't leave the building.</div></div></div>
+
+<div class="scene reveal" id="s2" style="display:flex;flex-direction:column;justify-content:center">
+  <div class="eyebrow" id="r1">Whittle · lab notebook</div>
+  <h1 id="r2">An AI scientist that builds<br><em>your sovereign model.</em></h1>
+</div>
+
+<div class="scene" id="s3">
+  <div class="step" id="c0">1 · Scout</div>
+  <div class="h" id="c1">Scouts open-weight models for your GPU.</div>
+  <div style="margin-top:30px" id="c2"><span class="chip"><i>●</i> Budget · Modal A10G · 24 GB VRAM</span></div>
+  <table><thead><tr id="c3"><th>Model</th><th>Params</th><th>Est. VRAM</th><th>Fits</th></tr></thead><tbody>
+    <tr class="row"><td class="m">Qwen/Qwen3-4B-Instruct-2507</td><td>4.0B</td><td>9.7 GB</td><td class="ok">✓</td></tr>
+    <tr class="row"><td class="m">Qwen/Qwen2.5-7B-Instruct</td><td>7.6B</td><td>18.3 GB</td><td class="ok">✓</td></tr>
+    <tr class="row"><td class="m">Qwen/Qwen2.5-1.5B-Instruct</td><td>1.5B</td><td>3.7 GB</td><td class="ok">✓</td></tr>
+    <tr class="row"><td class="m">meta-llama/Llama-3.1-8B-Instruct</td><td>8.0B</td><td>19.3 GB</td><td class="ok">✓</td></tr>
+  </tbody></table>
+  <div class="src" id="c4">Live from Hugging Face Hub + OpenRouter.</div>
+</div>
+
+<div class="scene" id="s4">
+  <div class="step" id="m0">2 · Measure</div>
+  <div class="h" id="m1">Reads the failures.</div>
+  <div class="card" id="m2"><div class="cfg">Qwen2.5-1.5B · 0-shot</div><div class="flag" id="m3">contradiction F1 0.00</div><div class="acc">0.48</div><div class="badge bad">BELOW BAR</div></div>
+  <div class="card" id="m4"><div class="cfg">Qwen2.5-7B · 0-shot</div><div class="acc">0.57</div><div class="badge bad">BELOW BAR</div></div>
+  <div class="decide" id="m5"><div class="lab">AGENT DECISION · FROM ITS LOG</div><div class="txt"><span id="typed"></span><span class="caret" id="caret"></span></div></div>
+</div>
+
+<div class="scene" id="s5">
+  <div class="step" id="f0">3 · Fine-tune</div>
+  <div class="h" id="f1">LoRA on Modal A10G · 4.6 min.</div>
+  <div class="big" id="f2"><div class="num" id="acc">0.48</div><div class="vs">accuracy on 100 held-out ContractNLI examples<b>vs 0.84</b>Claude Haiku 5.5</div></div>
+  <div class="cheap" id="f3"><b>3.6× cheaper</b> per correct answer.</div>
+</div>
+
+<div class="scene" id="s6">
+  <div class="zero" id="z1">0 bytes<span>of client text sent to third parties.</span></div>
+  <div class="wf" id="z2">
+    <span class="chip"><b>✓</b> Contract triage</span><span class="chip"><b>✓</b> Intake to record</span>
+    <span class="chip"><b>✓</b> Redaction gateway</span><span class="chip"><b>✓</b> Same task, two ways</span>
+  </div>
+  <div class="cap" id="z3">4 workflows from the Princeps brief.</div>
+</div>
+
+<div class="scene" id="s7"><div class="outro">
+  <div class="word" id="o1">Whittle</div>
+  <div class="tag" id="o2">Ships the cheapest model that clears your quality bar.</div>
+  <div class="repo" id="o3">github.com/XAE-A-Xii/whittle</div>
+  <div class="stack" id="o4">vLLM + LoRA on Modal · Claude plans on metrics only</div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const SC = [["s1", 0, 3], ["s2", 3, 6.5], ["s3", 6.5, 10.5], ["s4", 10.5, 15], ["s5", 15, 18.5], ["s6", 18.5, 22.5], ["s7", 22.5, 26]];
+function show(el, t, at, dur = 0.45, dy = 26) {
+  const p = ease((t - at) / dur);
+  el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)`;
+}
+const DECISION = "Systematic gap. Fine-tune the cheapest model.";
+window.render = function (t) {
+  for (const [id, a, b] of SC) {
+    const inn = a === 0 ? 1 : ease((t - a) / 0.35), out = b >= 26 ? clamp((26 - t) / 0.6) : 1 - ease((t - (b - 0.3)) / 0.3);
+    $(id).style.opacity = t >= a && t < b ? Math.min(inn, out) : 0;
+  }
+  show($("hk"), t, 0.15, 0.6, 30);
+  show($("r1"), t, 3.25); show($("r2"), t, 3.45, 0.6, 40);
+  show($("c0"), t, 6.7); show($("c1"), t, 6.8); show($("c2"), t, 7.1); show($("c3"), t, 7.3, 0.3, 0);
+  document.querySelectorAll("#s3 .row").forEach((r, i) => show(r, t, 7.5 + i * 0.25, 0.35, 18));
+  show($("c4"), t, 8.5);
+  show($("m0"), t, 10.7); show($("m1"), t, 10.8);
+  show($("m2"), t, 11.0); show($("m3"), t, 11.5, 0.3, 0); show($("m4"), t, 12.0); show($("m5"), t, 12.5);
+  const n = Math.round(clamp((t - 12.75) / 0.7) * DECISION.length);
+  $("typed").textContent = DECISION.slice(0, n);
+  $("caret").style.opacity = t < 12.75 || n < DECISION.length || Math.floor(t * 2) % 2 ? 1 : 0;
+  show($("f0"), t, 15.2); show($("f1"), t, 15.3); show($("f2"), t, 15.6, 0.5, 30); show($("f3"), t, 16.5);
+  $("acc").textContent = (0.48 + 0.45 * ease((t - 15.7) / 1.0)).toFixed(2);
+  show($("z1"), t, 18.7, 0.5, 30);
+  document.querySelectorAll("#z2 .chip").forEach((c, i) => show(c, t, 19.5 + i * 0.25, 0.35, 18));
+  show($("z2"), t, 19.3, 0.01, 0); show($("z3"), t, 20.0);
+  show($("o1"), t, 22.65, 0.5, 30); show($("o2"), t, 22.9); show($("o3"), t, 23.3); show($("o4"), t, 23.5);
+};
+render(0);
+</script></body></html>

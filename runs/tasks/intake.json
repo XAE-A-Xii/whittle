@@ -1,0 +1,132 @@
+{
+  "task_id": "intake",
+  "title": "Intake to record",
+  "user": "claims / AP ops lead",
+  "pdf_brief": "Claims or invoices in, validated JSON out, human approval step before anything is written",
+  "dataset": "CORD v2 receipts (public, test split, seed 0)",
+  "n": 50,
+  "metric_name": "field-level exact match",
+  "quality_bar": 0.91,
+  "rows": [
+    {
+      "config": "qwen2.5-1.5b 0-shot",
+      "metric": 0.73,
+      "receipt_pass": 0.22,
+      "valid_json": 1.0,
+      "s_per_task": 0.1816,
+      "usd_per_task": 4.994441080093384e-05,
+      "usd_per_passed": 0.0002270200490951538,
+      "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+      "note": "receipt pass rate 0.22, schema-valid 1.0"
+    },
+    {
+      "config": "qwen2.5-7b 0-shot",
+      "metric": 0.87,
+      "receipt_pass": 0.62,
+      "valid_json": 1.0,
+      "s_per_task": 0.3866,
+      "usd_per_task": 0.0001063188443183899,
+      "usd_per_passed": 0.000171482006965145,
+      "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+      "note": "receipt pass rate 0.62, schema-valid 1.0"
+    },
+    {
+      "config": "qwen2.5-7b 3-shot",
+      "metric": 0.89,
+      "receipt_pass": 0.64,
+      "valid_json": 1.0,
+      "s_per_task": 0.4405,
+      "usd_per_task": 0.00012114654195308685,
+      "usd_per_passed": 0.0001892914718016982,
+      "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+      "note": "receipt pass rate 0.64, schema-valid 1.0"
+    }
+  ],
+  "hosted_baseline": {
+    "config": "claude-haiku-5-5",
+    "metric": 0.94,
+    "receipt_pass": 0.76,
+    "valid_json": 1.0,
+    "s_per_task": 0.0713,
+    "usd_per_task": 4.0153999999999995e-05,
+    "usd_per_passed": 5.2834210526315784e-05,
+    "ran_on": "Anthropic API (hosted baseline)"
+  },
+  "chosen": "qwen2.5-7b 3-shot",
+  "chosen_reason": "no self-served config cleared the bar; best field-level score",
+  "client_text_to_third_parties_bytes": 0,
+  "egress": [
+    {
+      "dest": "teslapr7--autotune-serve-*.modal.run",
+      "purpose": "self-served",
+      "bytes": null,
+      "contains_client_text": true,
+      "note": "own Modal deployment"
+    },
+    {
+      "dest": "api.anthropic.com",
+      "purpose": "hosted_baseline",
+      "bytes": null,
+      "contains_client_text": false,
+      "note": "public CORD benchmark receipts only"
+    }
+  ],
+  "examples": [
+    {
+      "input_preview": "1\nPtgs Eggtart\n12,000\n1\nChoco Melt\n11,000\nSUBTOTAL 23,000\nDUE 23,000\nCASH 50,000\nCHANGE 27,000\nTOTAL QTY 2 PCS\n2 ITEM",
+      "output": {
+        "total": "23,000",
+        "subtotal": "23,000",
+        "tax": null,
+        "n_items": 2
+      },
+      "gold": {
+        "total": "23,000",
+        "subtotal": "23,000",
+        "tax": null,
+        "n_items": 2
+      },
+      "approved": true
+    },
+    {
+      "input_preview": "2\n20.000\nBUBUR GO\n40.000\nPUYUH GO\n6.000\n3\n3.000\nSATE ATI GO\n9.000\n6.00xITEMS\nTOTAL 55.000\nCASH 55.000",
+      "output": {
+        "total": "55,000",
+        "subtotal": null,
+        "tax": null,
+        "n_items": 6
+      },
+      "gold": {
+        "total": "55.000",
+        "subtotal": null,
+        "tax": null,
+        "n_items": 3
+      },
+      "approved": true
+    },
+    {
+      "input_preview": "1\nPecel Komplit + Nasi\n42.000\n1\nSOTO KUDUS\n47.000\n2\nMineral Water\n18.000\nSubtotal 107.000\nServi Charge 57 5.350\nPajak Rest 10% 11.235\nTotal 123.585\n4",
+      "output": {
+        "total": "123,585",
+        "subtotal": "107,000",
+        "tax": "11,235",
+        "n_items": 4
+      },
+      "gold": {
+        "total": "123.585",
+        "subtotal": "107.000",
+        "tax": "11.235",
+        "n_items": 3
+      },
+      "approved": true
+    }
+  ],
+  "notes": [
+    "OCR skipped: input text is built from CORD ground_truth valid_line words; Docling would replace it.",
+    "Fields: total, subtotal, tax (money normalised to digits only before compare), n_items (menu entries). Field-level = mean of 4 field matches; receipt pass = all 4.",
+    "Few-shot examples come from the validation split (3 receipts), not the test sample.",
+    "Approval gate: --approve is interactive y/n; the demo run used --auto-approve-valid (schema-valid only, approved_by=auto-demo). This is not human review.",
+    "Self-served s_per_task is wall time / n at 16-way concurrency (throughput); first call may include a Modal cold start.",
+    "Hosted baseline cost uses measured token usage at ledger Haiku pricing; hosted calls used public data only."
+  ]
+}

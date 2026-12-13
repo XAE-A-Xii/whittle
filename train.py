@@ -18,7 +18,7 @@ hf_cache = modal.Volume.from_name("autotune-hf-cache", create_if_missing=True)
 
 @app.function(image=image, gpu="A10G", timeout=40 * 60,
               volumes={"/adapters": adapters, "/root/.cache/huggingface": hf_cache})
-def train(base: str, rows: list[dict], steps: int = 0, bs: int = 8, micro: int = 2, max_len: int = 1024) -> dict:
+def train(base: str, rows: list[dict], steps: int = 0, name: str = "", bs: int = 8, micro: int = 2, max_len: int = 1024) -> dict:
     import random, torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import LoraConfig, get_peft_model
@@ -72,7 +72,7 @@ def train(base: str, rows: list[dict], steps: int = 0, bs: int = 8, micro: int =
         if step % 5 == 0 or step == total - 1:
             print(f"step {step + 1}/{total} loss {step_loss:.4f} elapsed {time.time() - t0:.0f}s", flush=True)
 
-    name = f"{base}-lora-{len(rows)}"
+    name = name or f"{base}-lora-{len(rows)}"
     out = Path("/adapters") / name
     model.save_pretrained(str(out))  # adapter_config.json + adapter_model.safetensors
     final = sum(loss_hist[-5:]) / len(loss_hist[-5:])
@@ -83,7 +83,7 @@ def train(base: str, rows: list[dict], steps: int = 0, bs: int = 8, micro: int =
 
 
 @app.local_entrypoint()
-def main(base: str = "qwen2.5-1.5b", n: int = 2000, steps: int = 0, data: str = "data/train.jsonl"):
+def main(base: str = "qwen2.5-1.5b", n: int = 2000, steps: int = 0, data: str = "data/train.jsonl", name: str = ""):
     rows = [json.loads(l) for l in Path(data).read_text().splitlines() if l.strip()][:n]
     print(f"training {base} on {len(rows)} rows")
-    print(train.remote(base, rows, steps))
+    print(train.remote(base, rows, steps, name))

@@ -1,0 +1,38 @@
+{
+ "dataset": "ContractNLI (Stanford), public",
+ "n": 100,
+ "quality_bar": 0.81,
+ "hosted_baseline": {
+  "config": "claude-haiku-5-5",
+  "metric": 0.84,
+  "usd_per_task": 5.6008e-05,
+  "usd_per_passed": 6.667619047619048e-05,
+  "s_per_task": 0.09164773702621459
+ },
+ "client_text_to_third_parties_bytes": 0,
+ "egress": [],
+ "examples": [],
+ "task_id": "two_ways",
+ "title": "Same task, two ways",
+ "user": "platform / finance owner deciding where inference runs",
+ "pdf_brief": "One workflow on a local and a hosted model: the quality gap, the latency and the cost per 1,000 tasks",
+ "metric_name": "accuracy, latency, $ per 1,000 tasks",
+ "rows": [
+  {
+   "config": "qwen2.5-1.5b-lora-2000",
+   "ran_on": "Modal A10G \u00b7 vLLM \u00b7 self-served",
+   "metric": 0.93,
+   "s_per_task": 0.06284426927566528,
+   "usd_per_task": 1.728217405080795e-05,
+   "usd_per_passed": 1.858298285033113e-05,
+   "note": "s_per_task = wall time / n under 16-way batched concurrency (throughput, not single-request latency)"
+  }
+ ],
+ "chosen": "qwen2.5-1.5b-lora-2000",
+ "chosen_reason": "Quality gap +0.09 (self-served \u2212 hosted); 0.063s vs 0.092s per task (batched throughput); $0.0173 vs $0.056 per 1,000 tasks.",
+ "notes": [
+  "Local cost = Modal A10G $0.99/hr \u00d7 s/task \u00f7 3600; hosted = tokens \u00d7 published Claude Haiku 5.5 price.",
+  "Same 100 test examples, same prompt, temperature 0 on both sides.",
+  "s/task is batched throughput (16 threads self-served, 8 threads hosted), not single-request latency."
+ ]
+}
