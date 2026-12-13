@@ -144,6 +144,22 @@ footer .vision{display:block;font-weight:600;font-size:22px;margin-bottom:8px}
   </div>
 </div></section>
 
+<section id="live"><div class="wrap">
+  <div class="eyebrow">Try it live</div>
+  <h2>Ask both models yourself</h2>
+  <p class="lede">Paste an NDA clause and a statement. Both models answer on our own GPU, with the answer constrained to one of three labels.</p>
+  <div class="card" id="liveCard">
+    <p id="liveNote" class="cap" role="status"></p>
+    <label for="liveP"><b>NDA clause</b></label>
+    <textarea id="liveP" rows="4" style="width:100%;font:inherit;padding:10px;margin:6px 0 12px;border:1px solid var(--line);border-radius:8px"></textarea>
+    <label for="liveH"><b>Statement</b></label>
+    <textarea id="liveH" rows="2" style="width:100%;font:inherit;padding:10px;margin:6px 0 12px;border:1px solid var(--line);border-radius:8px"></textarea>
+    <button class="primary" id="liveAsk">Ask</button>
+    <div id="liveOut" aria-live="polite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px"></div>
+    <p class="cap">Sent to: our own GPU. Bytes to third parties: 0.</p>
+  </div>
+</div></section>
+
 <section id="system"><div class="wrap">
   <div class="eyebrow">How it fits together</div>
   <h2>One loop, one planner, one box we control</h2>
@@ -571,6 +587,52 @@ async function initHero(){
   $('#heroCap').innerHTML=`<span class="brand">An AI model is electricity and weights. Own both.</span><details class="howcalc"><summary>How we count</summary>GPU $0.99/hr &times; seconds per answer &divide; accuracy. Training: one-off $${train.toFixed(2)}, paid back after ${Math.round(be).toLocaleString()} answers.</details>`;
 }
 buildFlow();initHero();initDemo();initFigs();initWF();initData();
+/* ---------- Try it live ---------- */
+(async function(){
+  const P0='…The Receiving Party agrees not to reverse engineer, disassemble, or otherwise restructure and/or copy or in any way recreate in whole or in part any Confidential Information of the Disclosing Party.';
+  const H0='Receiving Party may create a copy of some Confidential Information in some circumstances.';
+  const LORA='qwen2.5-1.5b-lora-2000-live', BASE_M='Qwen/Qwen2.5-1.5B-Instruct';
+  const P=$('#liveP'),H=$('#liveH'),btn=$('#liveAsk'),out=$('#liveOut'),note=$('#liveNote');
+  P.value=P0;H.value=H0;
+  // ponytail: local CORS to the endpoint was verified OK, so no proxy needed.
+  let base=null;
+  try{const r=await fetch('../runs/endpoints.json',{cache:'no-store'});if(r.ok)base=(await r.json())['qwen2.5-1.5b']||null}catch(e){}
+  const cols=[{n:'Base Qwen 1.5B',m:BASE_M},{n:'Whittle (fine-tuned)',m:LORA}];
+  function card(c,label,ms,ok,extra){
+    const d=document.createElement('div');d.style.cssText='border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)';
+    const h=document.createElement('b');h.textContent=c.n;
+    const a=document.createElement('div');a.style.cssText='font-size:26px;font-family:var(--serif);margin:8px 0';a.textContent=label+(ok===undefined?'':ok?' ✓':' ✗');
+    const s=document.createElement('div');s.className='cap';s.textContent=(ms!=null?ms+' ms · ':'')+extra;
+    d.append(h,a,s);return d}
+  function show(arr){out.replaceChildren(...arr)}
+  const recorded=()=>show([card(cols[0],'not_mentioned',null,false,'recorded answer'),card(cols[1],'contradiction',null,true,'recorded answer')]);
+  if(!base){
+    note.textContent='Live inference runs on our private GPU during the demo.';
+    btn.disabled=true;P.readOnly=H.readOnly=true;recorded();return}
+  note.textContent='Live: running on our Modal A10G.';
+  const root=base.replace(/\/+$/,'').replace(/\/v1$/,'');
+  let loaded=false;
+  async function ensureLora(){if(loaded)return;
+    try{await fetch(root+'/v1/load_lora_adapter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lora_name:LORA,lora_path:'/adapters/'+LORA})})}catch(e){}
+    loaded=true}
+  async function ask(c,p,h){
+    const t=performance.now();
+    const r=await fetch(base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+      model:c.m,temperature:0,max_tokens:5,guided_choice:['entailment','contradiction','not_mentioned'],
+      messages:[{role:'system',content:'You are a contract analyst. Given an NDA excerpt and a hypothesis, answer with exactly one word: entailment, contradiction, or not_mentioned.'},
+        {role:'user',content:'NDA excerpt:\n'+p+'\n\nHypothesis: '+h+'\n\nAnswer:'}]})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();return {l:String(j.choices[0].message.content).trim(),ms:Math.round(performance.now()-t)}}
+  btn.addEventListener('click',async()=>{
+    const p=P.value.trim(),h=H.value.trim();if(!p||!h)return;
+    btn.disabled=true;show(cols.map(c=>card(c,'…',null,undefined,'ran on our Modal A10G')));
+    try{
+      await ensureLora();
+      const res=await Promise.all(cols.map(c=>ask(c,p,h).catch(e=>({l:'error: '+e.message,ms:null}))));
+      const exact=p===P0&&h===H0;
+      show(cols.map((c,i)=>card(c,res[i].l,res[i].ms,exact&&!res[i].l.startsWith('error')?res[i].l==='contradiction':undefined,'ran on our Modal A10G')))
+    }finally{btn.disabled=false}});
+})();
 </script>
 </body>
 </html>

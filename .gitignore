@@ -12,3 +12,6 @@ brag-output/work/node_modules/
 brag-output/work/frames/
 brag-output/work/*.png
 dist/
+hf/
+hfpub/
+brag-output/work/

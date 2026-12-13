@@ -1,0 +1,1 @@
+Whittle is an AI scientist for models you own: it scouts open-weight models for your GPU, sees the base 1.5B and 7B fall short, decides to fine-tune, and trains itself in 4.5 minutes for $0.08. On 500 held-out NDA questions it scores 0.916 vs Claude Haiku's 0.856, 3.2× cheaper per correct answer, with 0 bytes of client text sent to third parties. whittle-five.vercel.app
