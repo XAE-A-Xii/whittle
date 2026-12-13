@@ -21,10 +21,20 @@ vols = {
 }
 
 
+def _refresh_adapters():  # ponytail: warm containers see a frozen Volume snapshot; reload it so newly trained adapters can be hot-loaded
+    import time
+    while True:
+        try: vols["/adapters"].reload()
+        except Exception: pass
+        time.sleep(15)
+
+
 def launch(hf_id: str):
+    import threading
+    threading.Thread(target=_refresh_adapters, daemon=True).start()
     subprocess.Popen([
         "vllm", "serve", hf_id, "--host", "0.0.0.0", "--port", str(PORT),
-        "--enable-lora", "--max-lora-rank", "64", "--max-loras", "2",
+        "--enable-lora", "--max-lora-rank", "64", "--max-loras", "4",
         "--max-model-len", "4096", "--gpu-memory-utilization", "0.90", "--max-num-seqs", "32",
     ])
 

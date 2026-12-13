@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whittle — an AI scientist that builds your sovereign model</title>
+<style>
+:root{
+  --bg:#0a0c0f; --surface:#12151a; --surface2:#181c23; --line:#252a33; --line2:#323945;
+  --text:#f1f3f5; --muted:#a3acb9; --dim:#7b8594;
+  --accent:#ffb347;            /* the one brand accent: amber */
+  --k-baseline:#9aa3b0; --k-scout:#4fd1c5; --k-eval:#6aa9ff; --k-finetune:#ffb347; --k-stop:#4ade80;
+  --bad:#ff7a70; --good:#4ade80;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+  --sans:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--text);font:18px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+a,button,summary{outline-offset:3px}
+:focus-visible{outline:2px solid var(--accent)}
+.mono{font-family:var(--mono)}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.02em}
+section{padding:56px 0 8px}
+h2{font-size:30px;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 28px;max-width:70ch}
+.eyebrow{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+
+/* hero */
+header.hero{padding:56px 0 8px;border-bottom:1px solid var(--line);background:
+  radial-gradient(900px 300px at 15% -10%,rgba(255,179,71,.07),transparent 70%)}
+.hero h1{font-size:clamp(40px,6vw,68px);line-height:1.02;margin:14px 0 14px;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lede{font-size:22px;color:var(--muted);max-width:60ch;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:15px;margin-bottom:30px}
+.meta b{color:var(--text);font-weight:600}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:28px}
+button.play{font:600 17px var(--sans);background:var(--accent);color:#1a1100;border:0;border-radius:8px;padding:12px 20px;cursor:pointer}
+button.play:hover{filter:brightness(1.08)}
+button.ghost{font:500 15px var(--sans);background:transparent;color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:11px 16px;cursor:pointer}
+button.ghost:hover{border-color:var(--muted)}
+.kbd{font:13px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 7px;color:var(--muted)}
+.live{margin-left:auto;font-size:14px;color:var(--dim);display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 2s infinite}
+.dot.off{background:var(--bad);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:48px}
+.tile{background:var(--surface);padding:22px 22px 20px;min-width:0}
+.tile .lab{font:600 12.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+.tile .big{font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tile .big small{font-size:22px;color:var(--muted);font-weight:500;letter-spacing:0}
+.tile .big.name{font-size:30px;line-height:1.15}
+.tile .cap{margin-top:10px;font-size:15px;color:var(--muted)}
+.tile .cap b{color:var(--accent);font-weight:650}
+.tile.zero .big{color:var(--good)}
+
+/* timeline */
+ol.tl{list-style:none;margin:0;padding:0;position:relative}
+ol.tl::before{content:"";position:absolute;left:19px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.node{position:relative;padding-left:64px;margin-bottom:26px}
+.node .pin{position:absolute;left:0;top:6px;width:40px;height:40px;border-radius:50%;background:var(--bg);border:2px solid var(--c);color:var(--c);display:grid;place-items:center;font:700 15px var(--mono)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 26px}
+.node.enter{animation:in .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+.badge{font:700 12.5px var(--mono);letter-spacing:.1em;color:var(--c);border:1px solid var(--c);border-radius:5px;padding:2px 9px}
+.cfg{font:15px var(--mono);color:var(--muted)}
+.verdict{margin-left:auto;font:700 13px var(--mono);letter-spacing:.06em;padding:3px 10px;border-radius:5px}
+.verdict.pass{color:#06210f;background:var(--good)}
+.verdict.fail{color:var(--bad);border:1px solid var(--bad)}
+.steps{display:grid;gap:12px;margin:0 0 4px}
+.steps .row{display:grid;grid-template-columns:96px 1fr;gap:14px}
+.steps .k{font:600 12.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding-top:7px}
+.reason{font-size:21px;line-height:1.42;color:var(--text);max-width:68ch}
+.result{font-size:19px;color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:2px}
+.chip{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip b{display:block;font-size:22px;color:var(--text);line-height:1.15}
+.chip.acc b{color:var(--c)}
+.detail{display:flex;flex-wrap:wrap;gap:28px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.f1{min-width:230px;flex:1}
+.f1 h4,.cm h4{margin:0 0 10px;font:600 12.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.f1r{display:grid;grid-template-columns:118px 1fr 44px;gap:10px;align-items:center;font-size:15px;margin-bottom:6px}
+.f1r .t{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden}
+.f1r .t i{display:block;height:100%;background:var(--c);border-radius:5px}
+.f1r span:last-child{font:14px var(--mono);color:var(--text);text-align:right}
+.cm table{border-collapse:separate;border-spacing:3px;font:14px var(--mono)}
+.cm th{font-weight:500;color:var(--dim);font-size:12px;padding:2px 6px;text-align:center}
+.cm th.r{text-align:right;white-space:nowrap}
+.cm td{width:56px;height:46px;text-align:center;border-radius:5px;color:var(--text);font-weight:700;font-size:17px;position:relative}
+.cm td.d{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.cm .ax{font-size:12px;color:var(--dim);margin-top:6px}
+.note{margin-top:16px;font-size:15.5px;color:var(--muted);background:var(--surface2);border-radius:6px;padding:10px 14px;max-width:80ch}
+.note b{color:var(--accent)}
+.budget{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.tblwrap{overflow-x:auto;margin-top:8px}
+table.t{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th{text-align:left;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td.n,table.t th.n{text-align:right}
+table.t .yes{color:var(--k-scout);font-weight:700}
+.tag{font:600 12px var(--mono);padding:2px 8px;border-radius:4px;border:1px solid var(--line2);color:var(--muted)}
+.tag.own{color:var(--accent);border-color:var(--accent)}
+.tag.pub{color:var(--k-scout);border-color:var(--k-scout)}
+
+/* chart */
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 14px 8px}
+svg text{font-family:var(--sans)}
+.legend{display:flex;gap:22px;flex-wrap:wrap;margin:0 8px 6px;font-size:15px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;gap:8px;align-items:center}
+details{margin-top:14px;color:var(--muted)}
+summary{cursor:pointer;font-size:15px}
+
+/* ledger */
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.lcard.win{border-color:var(--accent)}
+.lcard h3{font-size:20px;margin-bottom:14px}
+.lcard h3 small{display:block;font:500 13px var(--mono);color:var(--dim);letter-spacing:.04em;margin-top:2px}
+.lrow{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:17px}
+.lrow span:first-child{color:var(--muted)}
+.lrow span:last-child{font:600 17px var(--mono);font-variant-numeric:tabular-nums}
+.lrow.hl span:last-child{color:var(--accent);font-size:22px}
+.formulas{margin-top:16px;display:grid;gap:8px;font:15px var(--mono);color:var(--muted)}
+.formulas div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.formulas b{color:var(--text);font-weight:600}
+
+/* egress */
+.zero{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.zero .num{font-size:72px;font-weight:700;letter-spacing:-.04em;color:var(--good);line-height:1;font-variant-numeric:tabular-nums}
+.zero .txt{font-size:22px}
+.zero .txt small{display:block;font-size:15px;color:var(--muted)}
+.hide-dest{max-width:340px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+
+
+/* workflows */
+.wfgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wf{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.wf.wait{opacity:.7;border-style:dashed}
+.wf h3{font-size:24px}
+.wf .brief{font-size:16px;color:var(--muted)}
+.wf .who{font:14px var(--mono);color:var(--dim)}
+.wf .big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.wf .big b{font-size:44px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.wf .big span{color:var(--muted);font-size:16px}
+.wf .cfg2{font:16px var(--mono);color:var(--text)}
+.wf .cost{font-size:17px;color:var(--muted)}
+.wf .cost b{color:var(--accent)}
+.wf .zb{font:600 15px var(--mono)}
+.wf .zb.ok{color:var(--good)}.wf .zb.no{color:var(--bad)}
+.wf a.lnk{color:var(--accent);font-size:16px;font-weight:600}
+.wf pre{white-space:pre-wrap;word-break:break-word;font:13px var(--mono);color:var(--muted);margin:2px 0;background:var(--surface2);border-radius:6px;padding:8px 10px}
+.wf .ex{border-top:1px solid var(--line);padding-top:10px;margin-top:8px;font-size:14px}
+@media (max-width:900px){.wfgrid{grid-template-columns:1fr}}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 48px;color:var(--muted);font-size:15px}
+footer b{color:var(--text);font-weight:600}
+.sr{position:absolute;left:-9999px}
+@media (max-width:900px){.tiles{grid-template-columns:1fr 1fr}.ledger{grid-template-columns:1fr}.steps .row{grid-template-columns:1fr;gap:0}.steps .k{padding-top:0}}
+@media (max-width:520px){.tiles{grid-template-columns:1fr}.node{padding-left:50px}.wrap{padding:0 16px}ol.tl::before{left:14px}.node .pin{width:30px;height:30px;font-size:12px}.card{padding:16px}.zero .num{font-size:52px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Whittle · lab notebook</div>
+  <h1>An AI scientist that builds <em>your sovereign model</em>.</h1>
+  <p class="lede">An agent scouts open-weight models, fine-tunes one on infrastructure you control, and ships the cheapest that clears your quality bar. Client text never leaves it.</p>
+  <div class="meta" id="meta"></div>
+  <div class="bar">
+    <button class="play" id="play" type="button">▶ Replay run</button>
+    <button class="ghost" id="next" type="button" hidden>Next step <span class="kbd">space</span></button>
+    <button class="ghost" id="live" type="button" hidden>Back to live</button>
+    <div class="live" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="stxt">loading…</span></div>
+  </div>
+  <div class="tiles" id="tiles" aria-label="Headline results"></div>
+</div></header>
+
+<main class="wrap">
+<section aria-labelledby="h-wf">
+  <h2 id="h-wf">4 workflows from the Princeps brief</h2>
+  <p class="sub">The same sovereign-by-default recipe, applied to four jobs. Each card reads its own results file.</p>
+  <div class="wfgrid" id="wf"></div>
+</section>
+
+<section aria-labelledby="h-log">
+  <h2 id="h-log">Experiment log</h2>
+  <p class="sub">Every step is a decision, the reason the agent gave, and what it measured. Quality bar = hosted baseline accuracy − 0.03.</p>
+  <ol class="tl" id="tl"></ol>
+</section>
+
+<section aria-labelledby="h-chart">
+  <h2 id="h-chart">Quality vs cost</h2>
+  <p class="sub">Up and to the left is better. The chosen model sits above the bar at a fraction of the hosted price.</p>
+  <div class="chartbox"><div class="legend" id="legend"></div><div id="chart"></div></div>
+  <details><summary>View as table</summary><div class="tblwrap" id="charttbl"></div></details>
+</section>
+
+<section aria-labelledby="h-ledger">
+  <h2 id="h-ledger">Ledger</h2>
+  <p class="sub">Chosen model vs Claude, with every formula on screen.</p>
+  <div class="ledger" id="ledger"></div>
+  <div class="formulas">
+    <div><b>local $/task</b> = GPU $/hr × s/task ÷ 3600 &nbsp;(Modal A10G $0.99/hr)</div>
+    <div><b>hosted $/task</b> = tokens × published price</div>
+    <div><b>$/passed task</b> = $/task ÷ accuracy</div>
+  </div>
+</section>
+
+<section aria-labelledby="h-eg">
+  <h2 id="h-eg">Egress log</h2>
+  <div class="zero" id="zero"></div>
+  <div class="tblwrap" id="egress"></div>
+</section>
+</main>
+
+<footer><div class="wrap">Inference: <b>vLLM on our own Modal A10G</b> · Training: <b>LoRA (peft) on Modal A10G</b> · Planner: <b>Claude Sonnet 5.5</b> (metrics only)</div></footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const KC={baseline:'--k-baseline',scout:'--k-scout',eval:'--k-eval',finetune:'--k-finetune',stop:'--k-stop'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=(x,d=6)=>'$'+x.toFixed(d);
+const CLS=['entailment','contradiction','not_mentioned'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+async function load(name){
+  for(const p of [`../runs/${name}.jsonl`,`../runs/sample_${name}.jsonl`]){
+    try{
+      const r=await fetch(p,{cache:'no-store'}); if(!r.ok)continue;
+      const t=await r.text(); if(!t.trim())continue;
+      const rows=[]; for(const l of t.split('\n')){ if(!l.trim())continue; try{rows.push(JSON.parse(l))}catch(e){} } // partial trailing line
+      return {rows,sample:p.includes('sample_')};
+    }catch(e){}
+  }
+  return {rows:[],sample:false,err:true};
+}
+function cfgstr(c){
+  if(c.gpu) return `${c.gpu} · ${c.vram_gb} GB VRAM budget`;
+  return (c.model||'?')+(c.adapter?` + LoRA ${c.adapter}`:`, ${c.shots||0}-shot`);
+}
+function pretty(c){ // short human name
+  const m=(c.model||'').replace('qwen2.5-','Qwen2.5-').replace('claude-haiku-5-5','Claude Haiku 5.5').replace(/-(\d)/,'-$1').replace(/b$/,'B');
+  return c.adapter?`${m} + LoRA`:`${m}, ${c.shots||0}-shot`;
+}
+const key=c=>[c.model,c.adapter,c.shots].join('|');
+
+let EX=[],EG=[],SAMPLE=false,SHOWN=null /* null = live; else number of records shown */,timer=null,lastSig='',tileAnim=null;
+
+function derive(ex){
+  const base=ex.find(r=>r.kind==='baseline'&&r.acc!=null);
+  const bar=base?+(base.acc-0.03).toFixed(2):0.81;
+  const stop=[...ex].reverse().find(r=>r.kind==='stop');
+  const ev=ex.filter(r=>r.acc!=null);
+  let chosen=null;
+  if(stop) chosen=stop.acc!=null?stop:[...ev].reverse().find(r=>key(r.config)===key(stop.config));
+  return {base,bar,stop,ev,chosen};
+}
+
+/* ---------- tiles ---------- */
+function tiles(d,eg,instant){
+  const {base,chosen}=d;
+  const leaked=eg.filter(x=>x.contains_client_text&&!x.dest.endsWith('modal.run')&&x.purpose!=='hosted_baseline').reduce((a,x)=>a+x.bytes,0);
+  const k=chosen?chosen.usd_per_passed*1000:null, bk=base?base.usd_per_passed*1000:null;
+  const t=[
+   `<div class="tile"><div class="lab">Chosen model</div><div class="big name">${chosen?esc(pretty(chosen.config)):'<span style="color:var(--dim)">deciding…</span>'}</div><div class="cap">${chosen?'self-served on our Modal A10G':'agent is still searching'}</div></div>`,
+   `<div class="tile"><div class="lab">Accuracy vs Claude</div><div class="big"><span data-n="${chosen?chosen.acc:''}" data-d="2">${chosen?chosen.acc.toFixed(2):'—'}</span> <small>vs <span data-n="${base?base.acc:''}" data-d="2">${base?base.acc.toFixed(2):'—'}</span></small></div><div class="cap">${chosen&&base?`<b>${chosen.acc>=base.acc?'+':''}${Math.round((chosen.acc-base.acc)*100)} pts</b> vs hosted Claude Haiku 5.5`:'hosted baseline first'}</div></div>`,
+   `<div class="tile"><div class="lab">$ per 1,000 passed tasks</div><div class="big">${k!=null?`$<span data-n="${k}" data-d="4">${k.toFixed(4)}</span>`:'—'} <small>vs ${bk!=null?'$'+bk.toFixed(4):'—'}</small></div><div class="cap">${k!=null&&bk?`<b>${(bk/k).toFixed(1)}× cheaper</b> than Claude`:'waiting for ledger'}</div></div>`,
+   `<div class="tile ${leaked===0?'zero':''}"><div class="lab">Client text sent to third parties</div><div class="big"><span>${leaked}</span> <small>bytes</small></div><div class="cap">${leaked===0?'own Modal deployment excluded; planner sees metrics only':'check egress log'}</div></div>`];
+  $('#tiles').innerHTML=t.join('');
+  if(!instant&&!reduce) $('#tiles').querySelectorAll('[data-n]').forEach(el=>{
+    const to=+el.dataset.n; if(!isFinite(to)||el.dataset.n==='')return; const dd=+el.dataset.d,t0=performance.now();
+    (function f(now){const p=Math.min(1,(now-t0)/900),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dd);if(p<1)requestAnimationFrame(f)})(t0);
+  });
+}
+
+/* ---------- timeline ---------- */
+function heat(cm){
+  let h=`<div class="cm"><h4>Confusion (rows: actual)</h4><table><tr><th></th>${CLS.map(c=>`<th scope="col">${c.slice(0,4)}.</th>`).join('')}</tr>`;
+  for(const a of CLS){
+    const row=cm[a]||{}, tot=CLS.reduce((s,p)=>s+(row[p]||0),0)||1;
+    h+=`<tr><th class="r" scope="row">${a.replace('_',' ')}</th>`+CLS.map(p=>{const v=row[p]||0,al=(.08+.82*v/tot).toFixed(2);
+      return `<td class="${a===p?'d':''}" style="background:rgba(106,169,255,${al})" title="actual ${a}, predicted ${p}: ${v}">${v}</td>`}).join('')+`</tr>`;
+  }
+  return h+`</table><div class="ax">outlined = correct · columns: predicted</div></div>`;
+}
+function scoutBlock(r){
+  const sc=r.scout||{},cs=sc.candidates||[],sl=new Set(sc.shortlist||[]);
+  let h=`<div class="budget"><span class="chip"><b>${esc(sc.gpu||'—')}</b>GPU budget</span><span class="chip"><b>${sc.vram_gb??'—'} GB</b>VRAM</span><span class="chip"><b>${cs.length}</b>candidates scouted</span><span class="chip"><b>${(sc.deployed||[]).length}</b>deployed, evaluable now</span></div>`;
+  if(cs.length){
+    const rows=[...cs].sort((a,b)=>(sl.has(b.hf_id)-sl.has(a.hf_id))).filter(c=>sl.has(c.hf_id));
+    h+=`<div class="tblwrap"><table class="t"><thead><tr><th>Shortlisted model</th><th class="n">Params</th><th>Fits</th><th class="n">Est VRAM</th><th class="n">Downloads</th><th class="n">OpenRouter $/Mtok</th></tr></thead><tbody>`+
+     rows.map(c=>`<tr class="sl"><td>${esc(c.hf_id)}</td><td class="n">${c.params_b}B</td><td class="${c.fits?'yes':''}">${c.fits?'✓ fits':'✗ no'}</td><td class="n">${c.est_vram_gb} GB</td><td class="n">${(c.downloads/1e6).toFixed(1)}M</td><td class="n">${c.openrouter_usd_per_mtok!=null?'$'+c.openrouter_usd_per_mtok:'—'}</td></tr>`).join('')+
+     `</tbody></table></div>`;
+    h+=`<div class="note"><b>Honest note.</b> ${esc(sc.note||'')} Deployed now: ${esc((sc.deployed||[]).join(', ')||'none')}. VRAM est = params × 2 GB (bf16) × 1.2.</div>`;
+  }
+  return h;
+}
+function node(r,d,anim){
+  const k=r.kind,c=`var(${KC[k]||'--k-baseline'})`;
+  const has=r.acc!=null; const pass=has&&r.acc>=d.bar;
+  let verdict='';
+  if(has&&k!=='baseline') verdict=pass?`<span class="verdict pass">✓ PASS · ≥ ${d.bar.toFixed(2)}</span>`:`<span class="verdict fail">✗ BELOW BAR · &lt; ${d.bar.toFixed(2)}</span>`;
+  else if(k==='baseline') verdict=`<span class="verdict fail" style="color:var(--muted);border-color:var(--line2)">SETS THE BAR</span>`;
+  let resultLine=has?`Accuracy <b>${r.acc.toFixed(2)}</b> on ${r.n||100} held-out examples${k==='baseline'?'':` — ${pass?'clears':'misses'} the ${d.bar.toFixed(2)} bar.`}`:
+    (k==='scout'?'Shortlist produced; experiments start on the deployed models.':k==='finetune'?'Adapter trained; evaluated in the next step.':'—');
+  if(k==='stop'&&d.chosen) resultLine=`Ship <b>${esc(pretty(d.chosen.config))}</b>: accuracy ${d.chosen.acc.toFixed(2)}, ${usd(d.chosen.usd_per_passed*1000,4)} per 1,000 passed tasks.`;
+  const chips=has?`<div class="chips">
+    <div class="chip acc"><b>${r.acc.toFixed(2)}</b>accuracy</div>
+    <div class="chip"><b>${r.s_per_task.toFixed(3)} s</b>per task</div>
+    <div class="chip"><b>${usd(r.usd_per_passed,6)}</b>per passed task</div>
+    <div class="chip"><b>${usd(r.usd_per_passed*1000,4)}</b>per 1,000 passed</div></div>`:'';
+  const f1=r.f1&&has?`<div class="f1"><h4>Per-class F1</h4>${CLS.filter(n=>n in r.f1).map(n=>`<div class="f1r"><span>${n.replace('_',' ')}</span><span class="t"><i style="width:${Math.round(r.f1[n]*100)}%"></i></span><span>${r.f1[n].toFixed(2)}</span></div>`).join('')}</div>`:'';
+  const cm=r.confusion&&has&&k==='eval'?heat(r.confusion):'';
+  const detail=(f1||cm)?`<div class="detail">${f1}${cm}</div>`:'';
+  const note=k==='scout'?'':(r.note?`<div class="note">${k==='finetune'?'<b>Pre-computed, disclosed.</b> ':''}${esc(r.note)}</div>`:'');
+  return `<li class="node ${anim?'enter':''}" style="--c:${c}" data-id="${r.id}">
+   <div class="pin" aria-hidden="true">${r.id}</div>
+   <article class="card" aria-label="Step ${r.id}, ${k}">
+    <div class="top"><span class="badge">${k.toUpperCase()}</span><span class="cfg">${esc(cfgstr(r.config))}</span>${verdict}</div>
+    <div class="steps">
+     <div class="row"><span class="k">Decision</span><span class="result">${k==='baseline'?'Measure the hosted reference':k==='scout'?'Scout open-weight models that fit the budget':k==='eval'?`Evaluate ${esc(pretty(r.config))}`:k==='finetune'?`Fine-tune ${esc(r.config.model)} with LoRA${r.config.n_train?` on ${r.config.n_train} examples`:''}`:'Stop and ship'}</span></div>
+     <div class="row"><span class="k">Reason</span><span class="reason">${esc(r.reason)}</span></div>
+     <div class="row"><span class="k">Result</span><span class="result">${resultLine}${chips}</span></div>
+    </div>
+    ${k==='scout'?scoutBlock(r):detail}${note}
+   </article></li>`;
+}
+function renderTimeline(list,d,animFrom){
+  $('#tl').innerHTML=list.map(r=>node(r,d,reduce?false:r.id>=animFrom)).join('')||'<li class="sub">Waiting for the first experiment…</li>';
+}
+
+/* ---------- chart ---------- */
+function chart(d,list){
+  const ev=list.filter(r=>r.acc!=null); if(!ev.length){$('#chart').innerHTML='<p class="sub" style="padding:20px">No evaluated runs yet.</p>';$('#charttbl').innerHTML='';$('#legend').innerHTML='';return}
+  const W=1100,H=470,m={l:70,r:30,t:20,b:62},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const ks=ev.map(r=>r.usd_per_passed*1000);
+  const lo=Math.pow(10,Math.floor(Math.log10(Math.min(...ks))-0.15)),hi=Math.pow(10,Math.ceil(Math.log10(Math.max(...ks))+0.1));
+  const X=v=>m.l+pw*(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo));
+  const Y=v=>m.t+ph*(1-(v-0.4)/0.6);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Scatter of accuracy versus dollars per 1,000 passed tasks. Table view below.">`;
+  for(const v of [0.4,0.5,0.6,0.7,0.8,0.9,1])s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d222a"/><text x="${m.l-12}" y="${Y(v)+5}" text-anchor="end" fill="#a3acb9" font-size="15">${v.toFixed(1)}</text>`;
+  for(let e=Math.log10(lo);e<=Math.log10(hi)+1e-9;e++){for(const mm of [1,3]){const v=mm*Math.pow(10,e);if(v<lo||v>hi)continue;
+    s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${m.t+ph}" stroke="#1d222a"/><text x="${X(v)}" y="${m.t+ph+24}" text-anchor="middle" fill="#a3acb9" font-size="15">$${v>=1?v:v.toFixed(2)}</text>`}}
+  s+=`<text x="${m.l+pw/2}" y="${H-10}" text-anchor="middle" fill="#a3acb9" font-size="16">$ per 1,000 passed tasks (log scale, lower is cheaper →)</text>`;
+  s+=`<text transform="translate(18 ${m.t+ph/2}) rotate(-90)" text-anchor="middle" fill="#a3acb9" font-size="16">accuracy</text>`;
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(d.bar)}" y2="${Y(d.bar)}" stroke="#f1f3f5" stroke-width="1.5" stroke-dasharray="7 6"/><text x="${W-m.r-4}" y="${Y(d.bar)-8}" text-anchor="end" fill="#f1f3f5" font-size="15" font-weight="600">quality bar ${d.bar.toFixed(2)}</text>`;
+  for(const r of ev){
+    const x=X(r.usd_per_passed*1000),y=Y(r.acc),base=r.kind==='baseline',isC=d.chosen&&r.id===d.chosen.id||(d.chosen&&key(r.config)===key(d.chosen.config)&&r.kind==='eval');
+    const col=base?'#ff7a70':isC?'#ffb347':'#6aa9ff';
+    const right=x<m.l+pw*0.62, lab=`${pretty(r.config)} · ${r.acc.toFixed(2)}`;
+    s+=`<g tabindex="0" role="img" aria-label="${esc(lab)}, ${usd(r.usd_per_passed*1000,4)} per 1,000 passed"><title>${esc(lab)} — ${usd(r.usd_per_passed*1000,4)} per 1,000 passed</title>`;
+    if(isC) s+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#ffb347" stroke-width="2.5"/>`;
+    s+= base?`<rect x="${x-9}" y="${y-9}" width="18" height="18" fill="${col}" stroke="#0a0c0f" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="9" fill="${col}" stroke="#0a0c0f" stroke-width="2"/>`;
+    s+=`<text x="${x+(right?24:-24)}" y="${y+5}" text-anchor="${right?'start':'end'}" fill="#f1f3f5" font-size="16" font-weight="${isC?700:500}">${esc(lab)}${isC?'  ★ chosen':''}${base?' (hosted)':''}</text></g>`;
+  }
+  $('#chart').innerHTML=s+'</svg>';
+  $('#legend').innerHTML=`<span><svg width="14" height="14"><rect width="14" height="14" fill="#ff7a70"/></svg> Hosted baseline (square)</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#6aa9ff"/></svg> Self-served (circle)</span><span><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="none" stroke="#ffb347" stroke-width="2.5"/></svg> Chosen (ring)</span><span><svg width="26" height="6"><line x1="0" x2="26" y1="3" y2="3" stroke="#f1f3f5" stroke-width="2" stroke-dasharray="6 4"/></svg> Quality bar</span>`;
+  $('#charttbl').innerHTML=`<table class="t"><thead><tr><th>Config</th><th class="n">Accuracy</th><th class="n">$ / 1,000 passed</th></tr></thead><tbody>${ev.map(r=>`<tr><td>${esc(cfgstr(r.config))}</td><td class="n">${r.acc.toFixed(2)}</td><td class="n">${usd(r.usd_per_passed*1000,4)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- ledger ---------- */
+function ledger(d){
+  const {base,chosen}=d; if(!base||!chosen){$('#ledger').innerHTML='<p class="sub">Waiting for baseline and stop record…</p>';return}
+  const card=(t,sub,r,win,extra)=>`<div class="lcard ${win?'win':''}"><h3>${t}<small>${sub}</small></h3>
+   <div class="lrow"><span>Accuracy</span><span>${r.acc.toFixed(2)}</span></div>
+   <div class="lrow"><span>Seconds / task</span><span>${r.s_per_task.toFixed(3)}</span></div>
+   <div class="lrow"><span>$ / task</span><span>${usd(r.usd_per_task,7)}</span></div>
+   <div class="lrow"><span>$ / passed task</span><span>${usd(r.usd_per_passed,7)}</span></div>
+   <div class="lrow hl"><span>$ / 1,000 passed</span><span>${usd(r.usd_per_passed*1000,4)}</span></div>${extra||''}</div>`;
+  const sav=1-chosen.usd_per_passed/base.usd_per_passed;
+  $('#ledger').innerHTML=card('Claude Haiku 5.5','hosted baseline · tokens × price',base,false)+
+   card('Chosen: '+esc(pretty(chosen.config)),'self-served · $0.99/hr × s/task ÷ 3600',chosen,true,`<div class="lrow"><span>Savings vs Claude</span><span style="color:var(--good)">${Math.round(sav*100)}% (${(base.usd_per_passed/chosen.usd_per_passed).toFixed(1)}×)</span></div>`);
+}
+
+/* ---------- egress ---------- */
+function egress(eg){
+  const mod=x=>x.dest.endsWith('modal.run');
+  const lab=x=>x.purpose==='hosted_baseline'?['public benchmark data, not client data','pub']:mod(x)?['own deployment','own']:x.purpose==='planner'?['metrics only','']:x.purpose==='scout'?['public model metadata','']:['—',''];
+  const leaked=eg.filter(x=>x.contains_client_text&&!mod(x)&&x.purpose!=='hosted_baseline').reduce((a,x)=>a+x.bytes,0);
+  $('#zero').innerHTML=`<div class="num">${leaked}</div><div class="txt">bytes of client text sent to third parties<small>Excludes our own Modal deployment (modal.run). hosted_baseline traffic is public benchmark data, not client data.</small></div>`;
+  // collapse repeated scout rows
+  const rows=[];for(const x of eg){const p=rows[rows.length-1];if(p&&p.x.dest===x.dest&&p.x.purpose===x.purpose&&x.purpose==='scout'){p.n++;p.b+=x.bytes}else rows.push({x,n:1,b:x.bytes})}
+  $('#egress').innerHTML=eg.length?`<table class="t"><thead><tr><th>Time</th><th>Destination</th><th>Purpose</th><th>What it is</th><th class="n">Bytes</th><th>Fields</th><th>Client text</th></tr></thead><tbody>`+rows.map(({x,n,b})=>{const [l,c]=lab(x);
+    return `<tr><td class="mono">${esc((x.ts||'').slice(11,19))}</td><td><span class="hide-dest" title="${esc(x.dest)}">${esc(x.dest)}</span></td><td>${esc(x.purpose)}${n>1?` ×${n}`:''}</td><td><span class="tag ${c}">${l}</span></td><td class="n">${b.toLocaleString()}</td><td class="mono">${esc((x.fields||[]).join(', '))}</td><td>${x.contains_client_text?'yes':'no'}</td></tr>`}).join('')+`</tbody></table>`:'<p class="sub">No egress recorded yet.</p>';
+}
+
+/* ---------- orchestration ---------- */
+function renderAll(instant){
+  const list=SHOWN==null?EX:EX.slice(0,SHOWN);
+  const d=derive(list);
+  const animFrom=SHOWN==null?Infinity:(list.length?list[list.length-1].id:0);
+  renderTimeline(list,d,animFrom);
+  tiles(d,EG,instant);
+  chart(d,list); ledger(d); egress(EG);
+  const full=derive(EX);
+  $('#meta').innerHTML=`<span><b>Task</b> ContractNLI NDA triage · 100 test examples</span><span><b>User</b> in-house legal ops lead</span><span><b>Inference on</b> ${esc((EX.at(-1)||{}).ran_on||'—')}</span><span><b>Quality bar</b> ${full.bar.toFixed(2)} accuracy</span>`;
+}
+function startReplay(){
+  clearInterval(timer); SHOWN=0; $('#next').hidden=false; $('#live').hidden=false; $('#play').textContent='↻ Restart replay';
+  renderAll(true); step(); timer=setInterval(step,2500);
+}
+function step(){
+  if(SHOWN==null)return; if(SHOWN>=EX.length){clearInterval(timer);return}
+  SHOWN++; renderAll(false);
+  const last=document.querySelector('#tl .node:last-child'); if(last&&!reduce) last.scrollIntoView({behavior:'smooth',block:'center'}); else last&&last.scrollIntoView({block:'center'});
+  if(SHOWN>=EX.length)clearInterval(timer);
+}
+function live(){clearInterval(timer);SHOWN=null;$('#next').hidden=true;$('#live').hidden=true;$('#play').textContent='▶ Replay run';lastSig='';renderAll(true);scrollTo({top:0})}
+$('#play').onclick=startReplay;
+$('#next').onclick=()=>{clearInterval(timer);step()};
+$('#live').onclick=live;
+addEventListener('keydown',e=>{
+  if(e.code==='Space'&&SHOWN!=null&&!['BUTTON','SUMMARY','A'].includes(document.activeElement.tagName)){e.preventDefault();clearInterval(timer);step()}
+  else if(e.code==='Space'&&SHOWN!=null){e.preventDefault();clearInterval(timer);step()}
+});
+
+async function poll(){
+  const [a,b]=await Promise.all([load('experiments'),load('egress')]);
+  const ok=!a.err;
+  $('.dot').classList.toggle('off',!ok);
+  $('#stxt').textContent=ok?(a.sample||b.sample?'SAMPLE DATA · polling every 2s':`live · ${a.rows.length} steps · polling every 2s`):'cannot read ../runs — serve from project root';
+  const sig=JSON.stringify([a.rows,b.rows]);
+  if(sig!==lastSig){lastSig=sig;EX=a.rows;EG=b.rows;if(SHOWN==null)renderAll(false);else{egress(EG)}}
+}
+poll();setInterval(poll,2000);
+/* ---------- workflows ---------- */
+const WF=[['contract_triage','Contract triage'],['intake','Intake to record'],['redaction','Redaction'],['two_ways','Two ways to run it']];
+const FIX=new URLSearchParams(location.search).has('fixture');
+const WFD={};
+function wfCard([id,name]){
+  const t=WFD[id];
+  if(!t) return `<article class="wf wait" aria-label="${esc(name)}, running"><h3>${esc(name)}</h3><div class="who">running…</div><div class="brief">Results file not written yet; this card fills in automatically.</div></article>`;
+  const rows=t.rows||[],ch=rows.find(r=>r.config===t.chosen)||null,hb=t.hosted_baseline,bar=t.quality_bar;
+  const pass=ch&&bar!=null?ch.metric>=bar:null, f=v=>v==null?'—':(+v).toFixed(2);
+  const cheap=ch&&hb&&hb.usd_per_passed&&ch.usd_per_passed?hb.usd_per_passed/ch.usd_per_passed:null;
+  const b=t.client_text_to_third_parties_bytes;
+  const ex=(t.examples||[]).slice(0,3).map(e=>`<div class="ex"><div><b>Input</b></div><pre>${esc(e.input_preview)}</pre><div><b>Output</b></div><pre>${esc(typeof e.output==='string'?e.output:JSON.stringify(e.output))}</pre>${e.gold!=null?`<div><b>Gold</b></div><pre>${esc(typeof e.gold==='string'?e.gold:JSON.stringify(e.gold))}</pre>`:''}${e.approved!=null?`<div>Human approval: ${e.approved?'✓ approved':'✗ not approved'}</div>`:''}</div>`).join('');
+  return `<article class="wf" aria-label="${esc(t.title)}">
+   <h3>${esc(t.title)}</h3><div class="brief">${esc(t.pdf_brief)}</div>
+   <div class="who">${esc(t.user)} · ${esc(t.dataset)} · n=${t.n}</div>
+   <div class="cfg2">${ch?esc(ch.config):esc(t.chosen||'no config chosen')}</div>
+   <div class="big"><b>${ch?f(ch.metric):'—'}</b><span>${esc(t.metric_name)} vs bar ${f(bar)}</span>${pass==null?'':pass?'<span class="verdict pass">✓ PASS</span>':'<span class="verdict fail">✗ BELOW BAR</span>'}</div>
+   <div class="cost">${ch?`<b>${usd(ch.usd_per_passed*1000,4)}</b> per 1,000 passed`:''}${hb?` vs ${usd(hb.usd_per_passed*1000,4)} hosted${cheap?` · <b>${cheap.toFixed(1)}× cheaper</b>`:''}`:''}</div>
+   <div class="zb ${b===0?'ok':'no'}">${b===0?'✓ ':'⚠ '}client text to third parties: ${b??'?'} bytes</div>
+   ${id==='contract_triage'?'<a class="lnk" href="#h-log">See the agent log ↓</a>':''}
+   <details><summary>All rows, notes, examples</summary>
+    <div class="tblwrap"><table class="t"><thead><tr><th>Config</th><th class="n">${esc(t.metric_name)}</th><th class="n">s/task</th><th class="n">$/passed</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.config)}${r.config===t.chosen?' ★':''}${r.note?`<br><small style="color:var(--dim)">${esc(r.note)}</small>`:''}</td><td class="n">${f(r.metric)}</td><td class="n">${r.s_per_task!=null?(+r.s_per_task).toFixed(3):'—'}</td><td class="n">${r.usd_per_passed!=null?usd(r.usd_per_passed,7):'—'}</td></tr>`).join('')}${hb?`<tr><td>${esc(hb.config)} (hosted baseline)</td><td class="n">${f(hb.metric)}</td><td class="n">${hb.s_per_task!=null?(+hb.s_per_task).toFixed(3):'—'}</td><td class="n">${usd(hb.usd_per_passed,7)}</td></tr>`:''}</tbody></table></div>
+    ${t.chosen_reason?`<div class="note"><b>Why:</b> ${esc(t.chosen_reason)}</div>`:''}
+    ${(t.notes||[]).map(n=>`<div class="note">${esc(n)}</div>`).join('')}${ex}</details></article>`;
+}
+let wfSig='';
+async function pollWF(){
+  await Promise.all(WF.map(async([id])=>{
+    try{const r=await fetch(`${FIX?'fixtures':'../runs/tasks'}/${id}.json`,{cache:'no-store'});if(r.ok)WFD[id]=await r.json();}catch(e){}
+  }));
+  const sig=JSON.stringify(WFD); if(sig===wfSig)return; wfSig=sig;
+  const open=[...document.querySelectorAll('#wf details')].map(d=>d.open);
+  $('#wf').innerHTML=WF.map(wfCard).join('');
+  document.querySelectorAll('#wf details').forEach((d,i)=>d.open=!!open[i]);
+}
+pollWF();setInterval(pollWF,5000);
+
+</script>
+</body>
+</html>

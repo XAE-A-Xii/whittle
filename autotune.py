@@ -161,15 +161,24 @@ def endpoints():
 
 def load_adapter(base, name):
     import urllib.request, urllib.error
+    # ponytail: after a redeploy Modal answers cold-start requests with 303 redirects, which turn a POST into a GET (404).
+    # So wait until the server is warm, then POST, with retries.
     root = base.rstrip("/").removesuffix("/v1")
+    for _ in range(40):
+        try:
+            if urllib.request.urlopen(f"{root}/v1/models", timeout=60).status == 200: break
+        except Exception: time.sleep(10)
     body = json.dumps({"lora_name": name, "lora_path": f"/adapters/{name}"}).encode()
     err = ""
-    for url in (f"{root}/v1/load_lora_adapter", f"{root}/load_lora_adapter"):
+    for _ in range(4):
         try:
-            urllib.request.urlopen(urllib.request.Request(url, body, {"content-type": "application/json"}), timeout=300); return
+            urllib.request.urlopen(urllib.request.Request(f"{root}/v1/load_lora_adapter", body, {"content-type": "application/json"}), timeout=300); return
         except urllib.error.HTTPError as e:
-            err = e.read().decode(errors="ignore")
+            err = f"{e.code} {e.read().decode(errors='ignore')}"
             if "already" in err.lower(): return
+        except Exception as e:
+            err = str(e)
+        time.sleep(10)
     raise RuntimeError(f"load_lora_adapter failed: {err[:200]}")
 
 
@@ -217,10 +226,8 @@ def run_finetune(cfg):
                          cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     for line in p.stdout: print("   | " + line.rstrip())
     if p.wait(): raise RuntimeError("train.py failed")
-    # ponytail: running vLLM containers don't see new Volume files; redeploy so fresh containers mount the new adapter (~2 min + cold start)
-    print("   | redeploying serve.py so the new adapter is visible to vLLM", flush=True)
-    if subprocess.run(["uv", "run", "modal", "deploy", "serve.py"], cwd=ROOT, capture_output=True, text=True).returncode:
-        raise RuntimeError("modal deploy serve.py failed after training")
+    # serve.py reloads the adapters Volume every 15s, so a short wait makes the new adapter loadable
+    print("   | waiting 30s for vLLM containers to see the new adapter", flush=True); time.sleep(30)
     return name, f"trained LIVE by the agent during this run on Modal A10G: {cfg['n_train']} rows, {(time.time()-t0)/60:.1f} min wall clock (incl. container start)"
 
 
